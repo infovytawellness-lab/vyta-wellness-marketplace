@@ -10,6 +10,7 @@ import pmndrsThumbImg from "../../images/pmndrs_thumb.png";
 const state = proxy({
     intro: true,
     colors: ["#ccc", "#EFBD4E", "#80C670", "#726DE8", "#EF674E", "#353934"],
+    curBackdropColor: "#726DE8",
     decals: [
       { full: reactImg, thumb: reactThumbImg },
       { full: threeImg, thumb: threeThumbImg },

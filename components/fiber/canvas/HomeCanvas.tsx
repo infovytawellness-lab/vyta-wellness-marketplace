@@ -21,7 +21,7 @@ export const HomeCanvas = ({
     camera={{position, fov}}
     gl={{preserveDrawingBuffer:true}}
     >
-    <ambientLight intensity={0.5 * Math.PI} />
+    <ambientLight intensity={0.1 * Math.PI} />
     <Environment files="/hdrs/potsdamer_platz_1k.hdr" />
     <HomeCameraRig>
       <HomeBackdrop />

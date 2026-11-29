@@ -8,17 +8,16 @@ import {
     RandomizedLight
 } from '@react-three/drei';
 import { easing } from "maath";
-
-
+import { useSnapshot } from 'valtio';
+import { state } from "@/lib/store/homeStore";
 
 const HomeBackdrop = () => {
     const shadows = useRef<ComponentRef<typeof AccumulativeShadows>>(null!);
-    useFrame((state, delta) => 
+    const snap = useSnapshot(state);
+    useFrame((_, delta) =>
         easing.dampC(
             shadows.current.getMesh().material.color as THREE.Color,
-            // `state` here is r3f's per-frame state (like in CameraRig below), which
-            // has no `color` field — this reads `undefined`, same as upstream.
-            (state as unknown as { color: THREE.ColorRepresentation }).color,
+            snap.curBackdropColor,
             0.25,
             delta,
           ),
