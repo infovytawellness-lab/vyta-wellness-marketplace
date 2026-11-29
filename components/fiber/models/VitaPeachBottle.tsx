@@ -21,15 +21,6 @@ const VitaPeachBottle = (props: ThreeElements["mesh"]) => {
 
     const { nodes, materials } = useGLTF(vitaPeachBottleModel) as unknown as GLTFResult;
 
-    // Tint the backdrop peach while this bottle is shown; restore on unmount
-    useEffect(() => {
-        const previous = state.curBackdropColor;
-        state.curBackdropColor = "#dd936c";
-        return () => {
-            state.curBackdropColor = previous;
-        };
-    }, []);
-
   return (
     <mesh
         castShadow
