@@ -5,6 +5,8 @@ import { Center, Environment } from "@react-three/drei";
 import { HomeCameraRig } from "../camera/HomeCameraRig";
 import HomeBackdrop from "../backdrop/HomeBackdrop";
 import Shirt from "../models/Shirt";
+import ShirtV2 from "../models/ShirtV2";
+import VitaPeachBottle from "../models/VitaPeachBottle";
 
 
 export const HomeCanvas = ({
@@ -24,7 +26,7 @@ export const HomeCanvas = ({
     <HomeCameraRig>
       <HomeBackdrop />
       <Center>
-        <Shirt />
+        <VitaPeachBottle />
       </Center>
     </HomeCameraRig>
   </Canvas>
