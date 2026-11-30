@@ -107,7 +107,15 @@ const VitaProductSelection = () => {
               key={color}
               className={`circle`}
               style={{ background: color, pointerEvents: "auto" }}
-              onClick={() => (state.curBackdropColor = color)}
+              onClick={() => {
+                // Clicking the flavour that's already selected does nothing (no spin, no swap).
+                if (color === state.curBackdropColor) return;
+                // New flavour: update the backdrop color (also tells VitaPeachBottle which label texture
+                // to show, because colors[i] matches vitaProductTextures[i]) and bump spinTrigger so the
+                // bottle plays its spin -> fade out -> swap texture -> fade in animation.
+                state.curBackdropColor = color;
+                state.spinTrigger++;
+              }}
             ></div>
           ))}
         </div>

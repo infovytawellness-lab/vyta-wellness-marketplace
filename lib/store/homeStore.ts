@@ -10,7 +10,12 @@ import pmndrsThumbImg from "../../images/pmndrs_thumb.png";
 const state = proxy({
     intro: true,
     colors: ["#dd936c", "#9eb65b", "#fa747a"],
+    vitaProductUrl: '/models/LargeBottle_Peach.glb',
+    vitaProductTextures: ['/textures/LargeBottle_Color_Peach.png', '/textures/LargeBottle_Color_GreenApple.png', '/textures/LargeBottle_Color_Watermelon.png'],
     curBackdropColor: "#dd936c",
+    // Incremented whenever a new flavour color is picked; the 3D model watches it to play its spin/fade animation.
+    // A counter (not a boolean) so every click is a new value and React's useEffect always fires.
+    spinTrigger: 0,
     decals: [
       { full: reactImg, thumb: reactThumbImg },
       { full: threeImg, thumb: threeThumbImg },
