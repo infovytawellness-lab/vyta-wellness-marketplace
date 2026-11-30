@@ -28,7 +28,7 @@
 
   /* Desktops */
   @variant xl {
-    --camera-z: 2;
+    --camera-z: 2.5;
     --camera-intro-offset: 0.27;
   }
 }
