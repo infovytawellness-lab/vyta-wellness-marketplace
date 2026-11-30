@@ -1,10 +1,12 @@
 "use client";
 
+import { motion, AnimatePresence } from "framer-motion";
+import { AiOutlineShopping } from 'react-icons/ai';
 import { useSnapshot } from 'valtio';
 import { state } from "@/lib/store/homeStore";
-import { AiOutlineShopping } from 'react-icons/ai';
 
-const HomeOverlay = () => {
+
+export const HomeOverlay = () => {
 
     const snap = useSnapshot(state);
     const transition = { type: "spring", duration: 0.8 } as const;
@@ -23,42 +25,92 @@ const HomeOverlay = () => {
         height: "100%",
         pointerEvents: "none",
       }}>
-       <header style={{y: 0}}>
+       <motion.header 
+              initial={{ opacity: 0, y: -100 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={transition}
+              >
         Vita Web
-        <div>
+        <motion.div 
+           animate={{ x: snap.intro ? 0 : 100, opacity: snap.intro ? 1 : 0 }}
+           transition={transition}
+          >
         <AiOutlineShopping size="3em" />
-        </div>
-       </header>
+        </motion.div>
+       </motion.header>
+       <AnimatePresence>
           {snap.intro ? (
-            <section key="main">
+            <motion.section key="main" {...config}>
                 <div className='section--container'>
-                    <div 
+                    <motion.div 
                       key="title"
-                      style={{
-                        x: 0,
-                        opacity: 1
-                      }}>
+                      initial={{ x: 100, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{
+                        type: "spring",
+                        damping: 5,
+                        stiffness: 40,
+                        restDelta: 0.001,
+                        duration: 0.3,
+                      }}
+                      >
                         <h1> LET'S GET IT.</h1>
-                    </div>
+                    </motion.div>
                     <div className="support--content">
-                      <div key="p" style={{y: 0, opacity: 1}}>
+                      <motion.div 
+                              key="p"
+                              initial={{ y: 100, opacity: 0 }}
+                              animate={{ y: 0, opacity: 1 }}
+                              transition={{
+                                            type: "spring",
+                                            damping: 7,
+                                            stiffness: 30,
+                                            restDelta: 0.001,
+                                            duration: 0.6,
+                                            delay: 0.2,
+                                            delayChildren: 0.2,
+                                        }}
+                            >
                       <p>
                       Discover the perfect supplements to support your health and fitness goals.{" "}
                       <strong>Fuel your body, boost your performance</strong>, and take the next
                       step toward a healthier you.
                       </p>
-                      <button style={{background: snap.curBackdropColor}}>
+                      <button 
+                          style={{background: snap.curBackdropColor}}
+                          onClick={()=>(state.intro = false)}
+                          >
                         SHOP NOW <AiOutlineShopping size="1.3em" />
                       </button>
-                      </div>
+                      </motion.div>
                     </div>
                 </div>
-            </section>
+            </motion.section>
           ):(
-           <div>OK</div>
+            <motion.section key="custom" {...config}>
+            <VitaProductSelection />
+          </motion.section>
           )}
+        </AnimatePresence>
     </div>
   )
 }
 
-export default HomeOverlay
+const VitaProductSelection = () => {
+  const snap = useSnapshot(state);
+
+  return (
+    <div className="customizer">
+        <div className="color-options">
+          {snap.colors.map((color) => (
+            <div
+              key={color}
+              className={`circle`}
+              style={{ background: color, pointerEvents: "auto" }}
+              onClick={() => (state.curBackdropColor = color)}
+            ></div>
+          ))}
+        </div>
+    </div>
+  )
+}
