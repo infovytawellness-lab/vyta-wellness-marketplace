@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { AiOutlineShopping } from 'react-icons/ai';
+import { AiOutlineArrowLeft, AiOutlineShopping } from 'react-icons/ai';
 import { useSnapshot } from 'valtio';
 import { state } from "@/lib/store/homeStore";
 
@@ -119,6 +119,14 @@ const VitaProductSelection = () => {
             ></div>
           ))}
         </div>
+        <button
+          className="exit"
+          style={{ background: snap.curBackdropColor }}
+          onClick={() => (state.intro = true)}
+        >
+          GO BACK
+          <AiOutlineArrowLeft size="1.3em" />
+        </button>
     </div>
   )
 }
