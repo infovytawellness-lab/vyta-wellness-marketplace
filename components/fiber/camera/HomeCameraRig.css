@@ -1,0 +1,34 @@
+@reference "../../../app/globals.css";
+
+
+.home-camera {
+  /* Phones (< 640px): pull back so the bottle fits the narrow width */
+  --camera-x: 0;
+  --camera-y: 0;
+  --camera-z: 4;
+  --camera-intro-offset: 0.2;
+
+  /* Large phones / small tablets */
+  @variant sm {
+    --camera-z: 3.2;
+    --camera-intro-offset: 0.22;
+  }
+
+  /* Tablets */
+  @variant md {
+    --camera-z: 2.7;
+    --camera-intro-offset: 0.24;
+  }
+
+  /* Small laptops */
+  @variant lg {
+    --camera-z: 2.3;
+    --camera-intro-offset: 0.25;
+  }
+
+  /* Desktops */
+  @variant xl {
+    --camera-z: 2;
+    --camera-intro-offset: 0.27;
+  }
+}

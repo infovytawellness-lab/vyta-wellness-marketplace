@@ -17,6 +17,7 @@ export const HomeCanvas = ({
   fov?: number;
 })=>(
   <Canvas 
+    className="home-camera"
     shadows
     camera={{position, fov}}
     gl={{preserveDrawingBuffer:true}}

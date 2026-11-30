@@ -32,7 +32,7 @@ export const HomeOverlay = () => {
               >
         Vita Web
         <motion.div 
-           animate={{ x: snap.intro ? 0 : 100, opacity: snap.intro ? 1 : 0 }}
+           animate={{ x: snap.intro ? 0 : -200, opacity: snap.intro ? 1 : 1 }}
            transition={transition}
           >
         <AiOutlineShopping size="3em" />
