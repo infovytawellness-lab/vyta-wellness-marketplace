@@ -2,6 +2,7 @@
 package config
 
 import (
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"os"
@@ -19,6 +20,9 @@ type Config struct {
 	AutoMigrate        bool
 	CORSAllowedOrigins []string
 	ShutdownTimeout    time.Duration
+	GoogleClientID     string
+	AppleClientID      string
+	EmiratesIDKey      []byte
 }
 
 // IsProduction reports whether the service runs in production mode.
@@ -36,6 +40,14 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("invalid AUTO_MIGRATE: %w", err)
 	}
 
+	var emiratesIDKey []byte
+	if raw := strings.TrimSpace(os.Getenv("AUTH_EMIRATES_ID_KEY")); raw != "" {
+		emiratesIDKey, err = base64.StdEncoding.DecodeString(raw)
+		if err != nil || len(emiratesIDKey) != 32 {
+			return Config{}, errors.New("AUTH_EMIRATES_ID_KEY must contain 32 bytes encoded in standard base64")
+		}
+	}
+
 	cfg := Config{
 		Env:                getEnv("APP_ENV", "development"),
 		HTTPAddr:           getEnv("HTTP_ADDR", ":8080"),
@@ -44,6 +56,9 @@ func Load() (Config, error) {
 		AutoMigrate:        autoMigrate,
 		CORSAllowedOrigins: splitCSV(getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:3000")),
 		ShutdownTimeout:    shutdown,
+		GoogleClientID:     strings.TrimSpace(os.Getenv("AUTH_GOOGLE_CLIENT_ID")),
+		AppleClientID:      strings.TrimSpace(os.Getenv("AUTH_APPLE_CLIENT_ID")),
+		EmiratesIDKey:      emiratesIDKey,
 	}
 
 	if cfg.DatabaseURL == "" {

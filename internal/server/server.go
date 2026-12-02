@@ -8,6 +8,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/auth"
 	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/catalog"
 	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/config"
 	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/health"
@@ -20,6 +21,7 @@ func New(cfg config.Config, log *slog.Logger, db *pgxpool.Pool) *http.Server {
 
 	health.NewHandler(db).Register(mux)
 	catalog.NewHandler(catalog.NewService(catalog.NewPostgresRepository(db)), log).Register(mux)
+	auth.NewHandler(auth.NewService(auth.NewRepository(db), cfg.GoogleClientID, cfg.AppleClientID, cfg.EmiratesIDKey), log).Register(mux)
 
 	handler := httpx.Chain(mux,
 		httpx.RequestID,

@@ -63,7 +63,7 @@ func DecodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
 			return fmt.Errorf("invalid JSON: %w", err)
 		}
 	}
-	if dec.More() {
+	if err := dec.Decode(new(json.RawMessage)); !errors.Is(err, io.EOF) {
 		return errors.New("request body must contain a single JSON object")
 	}
 	return nil

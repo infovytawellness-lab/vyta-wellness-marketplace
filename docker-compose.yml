@@ -29,6 +29,9 @@ services:
       DATABASE_URL: postgres://${POSTGRES_USER:-vyta}:${POSTGRES_PASSWORD:-vyta_dev_password}@postgres:5432/${POSTGRES_DB:-vyta_marketplace}?sslmode=disable
       AUTO_MIGRATE: "true"
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      AUTH_EMIRATES_ID_KEY: ${AUTH_EMIRATES_ID_KEY:-}
+      AUTH_GOOGLE_CLIENT_ID: ${AUTH_GOOGLE_CLIENT_ID:-}
+      AUTH_APPLE_CLIENT_ID: ${AUTH_APPLE_CLIENT_ID:-}
     ports:
       - "${API_PORT:-8080}:8080"
     restart: unless-stopped
