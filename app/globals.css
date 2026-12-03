@@ -76,27 +76,6 @@ section {
   width: 100%;
 }
 
-.section--container {
-  margin-top: 5vh;
-  margin-left: 5vw;
-}
-
-.section--container.hidden {
-  visibility: hidden;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.section--container h1 {
-  font-weight: 900;
-  font-size: 13rem;
-  letter-spacing: -6px;
-  font-style: italic;
-  width: 30%;
-  line-height: 10rem;
-  font-family: "Nunito Sans", sans-serif;
-}
-
 .support--content {
   position: relative;
   top: -25%;
@@ -290,16 +269,6 @@ button:hover {
 }
 
 @media screen and (max-width: 600px) {
-  .section--container {
-    margin-left: 15vw;
-  }
-
-  .section--container h1 {
-    font-size: 8rem;
-    letter-spacing: -6px;
-    line-height: 6rem;
-  }
-
   .color-options {
     margin-bottom: 20px;
     flex-direction: column;

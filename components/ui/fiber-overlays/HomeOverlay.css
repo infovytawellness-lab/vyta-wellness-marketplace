@@ -1,0 +1,61 @@
+@reference "../../../app/globals.css";
+
+
+.section--container {
+  @apply self-stretch mt-[5vh] ml-[5vw];
+
+  &.hidden {
+    @apply invisible opacity-0 pointer-events-none;
+  }
+
+  h1 {
+    /* Lines only break at the <br> tags in HomeOverlay.tsx. For each screen size:
+       inline = break here, hidden = stay on the same line.
+       break-1: after LET'S, break-2: after GET, break-3: after YOUR */
+    @apply whitespace-nowrap font-[900] italic font-[family-name:Nunito_Sans,sans-serif];
+
+    /* Phones (below 640px): sized so "SUPPLEMENT." fits the narrow width */
+    @apply text-[3rem] leading-[3rem] tracking-[-2px] text-[#000000];
+
+    .break-1 { @apply inline; }
+    .break-2 { @apply inline; }
+    .break-3 { @apply inline; }
+
+    /* Large phones / small tablets (sm: 640px - 767px) */
+    @variant sm {
+      @apply text-[4rem] leading-[4.4rem] tracking-[-3px] text-[#000000];
+
+      .break-1 { @apply inline; }
+      .break-2 { @apply inline; }
+      .break-3 { @apply inline; }
+    }
+
+    /* Tablets (md: 768px - 1023px) */
+    @variant md {
+      @apply text-[4rem] leading-[4.9rem] tracking-[-4px] text-[#000000];
+
+      .break-1 { @apply inline; }
+      .break-2 { @apply hidden; }
+      .break-3 { @apply inline; }
+    }
+
+    /* Small laptops (lg: 1024px - 1279px) */
+    @variant lg {
+      @apply text-[5.8rem] leading-[6.5rem] tracking-[-5px] text-[#000000];
+
+      .break-1 { @apply inline; }
+      .break-2 { @apply hidden; }
+      .break-3 { @apply inline; }
+    }
+
+    /* Desktops (xl: 1280px - 1535px) */
+    @variant xl {
+      @apply text-[7.5rem] leading-[7.75rem] tracking-[-6px] text-[#000000];
+
+      .break-1 { @apply inline; }
+      .break-2 { @apply hidden; }
+      .break-3 { @apply inline; }
+    }
+
+  }
+}

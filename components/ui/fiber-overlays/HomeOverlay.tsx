@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AiOutlineArrowLeft, AiOutlineShopping } from 'react-icons/ai';
 import { useSnapshot } from 'valtio';
 import { state } from "@/lib/store/homeStore";
+import "./HomeOverlay.css";
 
 
 export const HomeOverlay = () => {
@@ -54,7 +55,12 @@ export const HomeOverlay = () => {
                         duration: 0.3,
                       }}
                       >
-                        <h1> LET'S GET IT.</h1>
+                        <h1>
+                          LET&apos;S <br className="break-1" />
+                          FUEL <br className="break-2" />
+                          YOUR <br className="break-3" />
+                          BEST.
+                        </h1>
                     </motion.div>
                     <div className="support--content">
                       <motion.div 
