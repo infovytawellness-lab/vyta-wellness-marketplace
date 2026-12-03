@@ -2,31 +2,31 @@
 
 
 .home-camera {
-  /* Phones (< 640px): pull back so the bottle fits the narrow width */
+  /* Phones (below 640px): pull back so the bottle fits the narrow width */
   --camera-x: 0;
   --camera-y: 0;
   --camera-z: 4;
   --camera-intro-offset: 0.2;
 
-  /* Large phones / small tablets */
+  /* Large phones / small tablets (sm: 640px - 767px) */
   @variant sm {
-    --camera-z: 3.2;
+    --camera-z: 3.5;
     --camera-intro-offset: 0.22;
   }
 
-  /* Tablets */
+  /* Tablets (md: 768px - 1023px) */
   @variant md {
-    --camera-z: 2.7;
+    --camera-z: 3.2;
     --camera-intro-offset: 0.24;
   }
 
-  /* Small laptops */
+  /* Small laptops (lg: 1024px - 1279px) */
   @variant lg {
-    --camera-z: 2.3;
+    --camera-z: 2.85;
     --camera-intro-offset: 0.25;
   }
 
-  /* Desktops */
+  /* Desktops (xl: 1280px and up) */
   @variant xl {
     --camera-z: 2.5;
     --camera-intro-offset: 0.27;
