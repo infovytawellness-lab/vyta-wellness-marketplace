@@ -21,41 +21,198 @@
     .break-2 { @apply inline; }
     .break-3 { @apply inline; }
 
-    /* Large phones / small tablets (sm: 640px - 767px) */
-    @variant sm {
-      @apply text-[4rem] leading-[4.4rem] tracking-[-3px] text-[#000000];
+      /* Short phones (e.g. iPhone SE) */
+      @media (height < 800px) {
+        @apply text-[3rem] leading-[3rem] tracking-[-2px] mt-[5rem] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply inline; }
+        .break-3 { @apply inline; }
+      }
+      @media (height < 700px) {
+        @apply text-[2.8rem] leading-[3rem] tracking-[-2px] mt-[5rem] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply inline; }
+        .break-3 { @apply inline; }
+      }
+  
+      /* Large phones / small tablets (sm: 640px - 767px) */
+      @variant sm {
+        @apply text-[4rem] leading-[4.4rem] tracking-[-3px] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply inline; }
+        .break-3 { @apply inline; }
+  
+        /* Short: phones held sideways, heading on one line */
+        @media (height < 800px) {
+          @apply text-[3.5rem] leading-[3.5rem] tracking-[-3px] text-[#000000];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply inline; }
+          .break-3 { @apply inline; }
+        }
 
-      .break-1 { @apply inline; }
-      .break-2 { @apply inline; }
-      .break-3 { @apply inline; }
+        @media (height < 700px) {
+          @apply text-[3rem] leading-[3.5rem] tracking-[-3px] text-[#000000];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply inline; }
+        }
+      }
+  
+      /* Tablets (md: 768px - 1023px) */
+      @variant md {
+        @apply text-[4rem] leading-[4.9rem] tracking-[-4px] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply hidden; }
+        .break-3 { @apply inline; }
+  
+        /* Short: phones held sideways, heading on one line */
+        @media (height < 600px) {
+          @apply text-[2.5rem] leading-[2.5rem] tracking-[-2px];
+  
+          .break-1 { @apply hidden; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply hidden; }
+        }
+      }
+  
+      /* Small laptops (lg: 1024px - 1279px) */
+      @variant lg {
+        @apply text-[5.8rem] leading-[6.5rem] tracking-[-5px] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply hidden; }
+        .break-3 { @apply inline; }
+  
+        /* Short: small laptop / low browser window */
+        @media (height < 680px) {
+          @apply text-[3.5rem] leading-[4rem] tracking-[-3px];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply inline; }
+        }
+      }
+  
+      /* Desktops (xl: 1280px - 1535px) */
+      @variant xl {
+        @apply text-[7.5rem] leading-[7.75rem] tracking-[-6px] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply hidden; }
+        .break-3 { @apply inline; }
+  
+        /* Short: laptop / low browser window */
+        @media (height < 720px) {
+          @apply text-[5rem] leading-[5.5rem] tracking-[-4px];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply inline; }
+        }
+      }
+
+  }
+}
+
+.support--content {
+  /* For each screen size: top / left move the whole block (paragraph + button),
+     the "p" rule sets the paragraph's width, text size and gap above the button.
+     Use px/rem for top, not %: the parent has no fixed height, so % does nothing. */
+  @apply relative;
+
+  /* Phones (below 640px): max-w keeps the paragraph inside very narrow screens */
+  @apply top-[180px] left-[0px];
+
+  p {
+    @apply w-full max-w-[90vw] mb-[48px] text-[1rem] leading-[1.5rem];
+  }
+
+  /* SHOP NOW button (background color is set in HomeOverlay.tsx) */
+  .shop--button {
+    @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+  }
+
+  /* Short phones (e.g. iPhone SE) */
+  @media (height < 800px) {
+    @apply top-[90px] left-[0px];
+
+    p {
+      @apply w-full max-w-[90vw] mb-[48px] text-[1rem] leading-[1.5rem];
     }
 
-    /* Tablets (md: 768px - 1023px) */
-    @variant md {
-      @apply text-[4rem] leading-[4.9rem] tracking-[-4px] text-[#000000];
+    .shop--button {
+      @apply px-[30px] py-[15px] gap-[8px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+  }
+  @media (height < 700px) {
+    @apply top-[90px] left-[0px];
 
-      .break-1 { @apply inline; }
-      .break-2 { @apply hidden; }
-      .break-3 { @apply inline; }
+    p {
+      @apply w-full max-w-[90vw] mb-[48px] text-[0.9rem] leading-[1.5rem];
     }
 
-    /* Small laptops (lg: 1024px - 1279px) */
-    @variant lg {
-      @apply text-[5.8rem] leading-[6.5rem] tracking-[-5px] text-[#000000];
+    .shop--button {
+      @apply px-[20px] py-[10px] gap-[8px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+  }
 
-      .break-1 { @apply inline; }
-      .break-2 { @apply hidden; }
-      .break-3 { @apply inline; }
+  /* Large phones / small tablets (sm: 640px - 767px) */
+  @variant sm {
+    @apply top-[140px] left-[0px];
+
+    p {
+      @apply w-full mb-[48px] text-[1rem] leading-[1.5rem];
     }
 
-    /* Desktops (xl: 1280px - 1535px) */
-    @variant xl {
-      @apply text-[7.5rem] leading-[7.75rem] tracking-[-6px] text-[#000000];
+    /* Short: phones held sideways, heading on one line */
+    @media (height < 800px) {
+      @apply top-[110px] left-[0px];
 
-      .break-1 { @apply inline; }
-      .break-2 { @apply hidden; }
-      .break-3 { @apply inline; }
+      p {
+        @apply w-full mb-[48px] text-[1rem] leading-[1.5rem];
+      }
+    }
+    @media (height < 700px) {
+      @apply top-[100px] left-[0px];
+
+      p {
+        @apply w-full mb-[48px] text-[1rem] leading-[1.5rem];
+      }
     }
 
+
+  }
+
+  /* Tablets (md: 768px - 1023px) */
+  @variant md {
+    @apply top-[0px] left-[300px];
+
+    p {
+      @apply w-[350px] mb-[48px] text-[1rem] leading-[1.5rem];
+    }
+  }
+
+  /* Small laptops (lg: 1024px - 1279px) */
+  @variant lg {
+    @apply top-[0px] left-[300px];
+
+    p {
+      @apply w-[350px] mb-[48px] text-[1rem] leading-[1.5rem];
+    }
+  }
+
+  /* Desktops (xl: 1280px and up) */
+  @variant xl {
+    @apply top-[0px] left-[300px];
+
+    p {
+      @apply w-[350px] mb-[48px] text-[1rem] leading-[1.5rem];
+    }
   }
 }

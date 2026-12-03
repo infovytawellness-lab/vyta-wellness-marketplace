@@ -76,18 +76,6 @@ section {
   width: 100%;
 }
 
-.support--content {
-  position: relative;
-  top: -25%;
-  left: 300px;
-}
-
-.support--content p {
-  width: 350px;
-  margin-bottom: 48px;
-  line-height: 1.5rem;
-}
-
 .bg {
   position: absolute;
   top: 0;
@@ -276,10 +264,5 @@ button:hover {
     top: 50%;
     right: 40px;
     transform: translateY(-50%);
-  }
-
-  .support--content {
-    top: -10%;
-    left: 0;
   }
 }

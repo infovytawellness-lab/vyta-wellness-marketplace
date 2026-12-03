@@ -83,6 +83,7 @@ export const HomeOverlay = () => {
                       step toward a healthier you.
                       </p>
                       <button 
+                          className="shop--button"
                           style={{background: snap.curBackdropColor}}
                           onClick={()=>(state.intro = false)}
                           >
