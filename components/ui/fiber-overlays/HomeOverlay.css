@@ -126,13 +126,22 @@
         .break-3 { @apply inline; }
   
         /* Short: laptop / low browser window */
-        @media (height < 720px) {
-          @apply text-[5rem] leading-[5.5rem] tracking-[-4px];
+        @media (height < 800px) {
+          @apply text-[6.2rem] leading-[6.2rem] tracking-[-4px] text-[#000000];
   
           .break-1 { @apply inline; }
           .break-2 { @apply hidden; }
           .break-3 { @apply inline; }
         }
+
+        @media (height < 700px) {
+          @apply text-[5rem] leading-[5.5rem] tracking-[-4px] text-[#000000];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply inline; }
+        }
+
       }
 
   }
@@ -148,7 +157,7 @@
   @apply top-[180px] left-[0px];
 
   p {
-    @apply w-full max-w-[90vw] mb-[48px] text-[1rem] leading-[1.5rem];
+    @apply w-full max-w-[90vw] mb-[48px] text-[1.15rem] leading-[1.4rem];
   }
 
   /* SHOP NOW button (background color is set in HomeOverlay.tsx) */
@@ -161,7 +170,7 @@
     @apply top-[90px] left-[0px];
 
     p {
-      @apply w-full max-w-[90vw] mb-[48px] text-[1rem] leading-[1.5rem];
+      @apply w-full max-w-[90vw] mb-[48px] text-[1rem] leading-[1.3rem];
     }
 
     .shop--button {
@@ -185,7 +194,7 @@
     @apply top-[140px] left-[0px];
 
     p {
-      @apply w-full mb-[48px] text-[1rem] leading-[1.5rem];
+      @apply w-full mb-[48px] text-[1.2rem] leading-[1.5rem];
     }
 
     .shop--button {
@@ -197,7 +206,7 @@
       @apply top-[110px] left-[0px];
 
       p {
-        @apply w-full mb-[48px] text-[1rem] leading-[1.5rem];
+        @apply w-full mb-[48px] text-[1.1rem] leading-[1.4rem];
       }
 
       .shop--button {
@@ -224,7 +233,7 @@
     @apply top-[60px] left-[0px];
 
     p {
-      @apply w-[400px] mb-[48px] text-[1rem] leading-[1.5rem];
+      @apply w-[400px] mb-[48px] text-[1.4rem] leading-[1.8rem];
     }
 
     .shop--button {
@@ -236,7 +245,7 @@
       @apply top-[50px] left-[0px];
 
       p {
-        @apply w-[380px] mb-[48px] text-[1rem] leading-[1.5rem];
+        @apply w-[380px] mb-[48px] text-[1.2rem] leading-[1.6rem];
       }
 
       .shop--button {
@@ -264,7 +273,7 @@
     @apply top-[60px] left-[0px];
 
     p {
-      @apply w-[550px] mb-[48px] text-[1rem] leading-[1.5rem];
+      @apply w-[550px] mb-[48px] text-[1.6rem] leading-[2rem];
     }
 
     .shop--button {
@@ -276,7 +285,7 @@
       @apply top-[50px] left-[0px];
 
       p {
-        @apply w-[500px] mb-[48px] text-[1rem] leading-[1.5rem];
+        @apply w-[500px] mb-[48px] text-[1.3rem] leading-[1.8rem];
       }
 
       .shop--button {
@@ -300,10 +309,41 @@
 
   /* Desktops (xl: 1280px and up) */
   @variant xl {
-    @apply top-[0px] left-[300px];
+    @apply top-[60px] left-[0px];
 
     p {
-      @apply w-[350px] mb-[48px] text-[1rem] leading-[1.5rem];
+      @apply w-[750px] mb-[48px] text-[1.6rem] leading-[2rem];
     }
+
+    .shop--button {
+      @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+
+    /* Short: laptop / low browser window */
+    @media (height < 800px) {
+      @apply top-[50px] left-[0px];
+
+      p {
+        @apply w-[630px] mb-[48px] text-[1.3rem] leading-[1.8rem];
+      }
+
+      .shop--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+
+    @media (height < 700px) {
+      @apply top-[40px] left-[0px];
+
+      p {
+        @apply w-[500px] mb-[48px] text-[1rem] leading-[1.5rem];
+      }
+
+      .shop--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+
+
   }
 }
