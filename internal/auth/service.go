@@ -125,7 +125,8 @@ func (s *Service) encryptID(accountID, eid string) ([]byte, error) {
 
 func (s *Service) register(ctx context.Context, in RegisterInput) (Session, error) {
 	fields := validationError{}
-	in.ProfileInput.validate(fields, false)
+	// The Emirates ID can be added later via PUT /me/profile; until then profile_complete is false.
+	in.ProfileInput.validate(fields, true)
 	in.CredentialsInput.validate(fields)
 	email, valid := normalizeEmail(in.Email)
 	if !valid {

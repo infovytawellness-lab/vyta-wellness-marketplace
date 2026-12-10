@@ -65,7 +65,9 @@ func (in *CredentialsInput) validate(fields map[string]string) {
 
 func validPassword(s string) bool { return len(s) <= 256 && utf8.RuneCountInString(s) >= 15 }
 
-func (in *ProfileInput) validate(fields map[string]string, idOnFile bool) {
+// validate checks profile fields. When emiratesIDOptional is true an empty Emirates ID is
+// accepted (registration, or an ID already on file); a non-empty one is always format-checked.
+func (in *ProfileInput) validate(fields map[string]string, emiratesIDOptional bool) {
 	for _, f := range []struct {
 		key   string
 		value *string
@@ -85,7 +87,7 @@ func (in *ProfileInput) validate(fields map[string]string, idOnFile bool) {
 		fields["phone_number"] = "must use international format, e.g. +971501234567"
 	}
 	in.EmiratesID = strings.TrimSpace(in.EmiratesID)
-	if in.EmiratesID == "" && idOnFile {
+	if in.EmiratesID == "" && emiratesIDOptional {
 		return
 	}
 	if !emiratesIDPattern.MatchString(in.EmiratesID) {

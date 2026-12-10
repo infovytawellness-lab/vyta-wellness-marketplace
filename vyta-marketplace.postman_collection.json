@@ -1,0 +1,140 @@
+{
+  "info": {
+    "name": "Vyta Wellness Marketplace API",
+    "description": "All 15 API routes. Start with Health > Liveness. The deployed API is reachable through the SSH tunnel documented in endpoints.txt. Set accessToken in your local Postman variables from a successful registration or login. Use a disposable database when running the full collection: some requests create or modify records, and Logout revokes its token. Google and Apple routes require the relevant client ID on the server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:18080" },
+    { "key": "productId", "value": "", "description": "Copy data.id from Create product or use an existing product UUID." },
+    { "key": "accessToken", "value": "", "description": "Local bearer token from registration or login." },
+    { "key": "email", "value": "tester@example.test" },
+    { "key": "username", "value": "vyta_tester" },
+    { "key": "password", "value": "", "description": "Set locally; at least 15 characters." },
+    { "key": "emiratesId", "value": "", "description": "Set locally for registration. Use a synthetic format-valid value for testing." },
+    { "key": "provider", "value": "google", "description": "Set to google or apple." },
+    { "key": "idToken", "value": "", "description": "ID token issued by the provider using the nonce from the matching challenge request." }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        { "name": "Liveness", "request": { "method": "GET", "url": "{{baseUrl}}/healthz" } },
+        { "name": "Readiness", "request": { "method": "GET", "url": "{{baseUrl}}/readyz" } }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "item": [
+        { "name": "List products", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/products?limit=20&offset=0" } },
+        { "name": "Get product by UUID", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/products/{{productId}}" } },
+        {
+          "name": "Create product",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/products",
+            "description": "Creates a catalog record. Copy data.id from the response into productId to fetch the new product.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"sku\": \"POSTMAN-TEST-001\",\n  \"name\": \"Example Product\",\n  \"description\": \"Sample catalog item\",\n  \"price_cents\": 1299,\n  \"currency\": \"USD\",\n  \"stock\": 12\n}", "options": { "raw": { "language": "json" } } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign-in",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "description": "Creates an account. To call protected routes, copy access_token from the response into the local accessToken variable.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"Account\",\n  \"email\": \"{{email}}\",\n  \"address\": \"Dubai, UAE\",\n  \"emirates_id\": \"{{emiratesId}}\",\n  \"phone_number\": \"+971501234567\",\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Password login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "description": "Use your username or email. Copy access_token from the response into the local accessToken variable.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"login\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Request social sign-in challenge",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/oauth/{{provider}}/challenge",
+            "description": "Pass the returned nonce to the provider when requesting an ID token. The nonce expires after five minutes and can be used once."
+          }
+        },
+        {
+          "name": "Social sign-in",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/oauth/{{provider}}",
+            "description": "Submit the provider ID token for the sign-in nonce, then copy access_token from the response into the local accessToken variable.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"id_token\": \"{{idToken}}\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "My account",
+      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+      "item": [
+        { "name": "Get current account", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/auth/me" } },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/auth/me/profile",
+            "description": "If the account does not yet have an Emirates ID on file, add the emirates_id field to the JSON body. Otherwise the example preserves the stored ID.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"Account\",\n  \"address\": \"Dubai, UAE\",\n  \"phone_number\": \"+971501234567\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Set password credentials",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/me/credentials",
+            "description": "One-time setup for an account created through social sign-in.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Request provider linking challenge",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/me/providers/{{provider}}/challenge",
+            "description": "Pass the returned linking nonce to the provider when requesting an ID token. Keep the same bearer token for Link provider."
+          }
+        },
+        {
+          "name": "Link provider",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/me/providers/{{provider}}",
+            "description": "Use an ID token for the linking nonce, not a sign-in nonce.",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"id_token\": \"{{idToken}}\"\n}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "description": "Revokes the bearer token used for this request."
+          }
+        }
+      ]
+    }
+  ]
+}

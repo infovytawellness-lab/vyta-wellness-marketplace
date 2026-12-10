@@ -1,0 +1,57 @@
+VYTA WELLNESS MARKETPLACE BACKEND — API ENDPOINTS
+
+Access
+------
+The API listens on the server's loopback interface. To use it from your machine,
+keep this SSH tunnel open in one terminal:
+
+  ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18080:127.0.0.1:18080 root@163.245.219.88
+
+Base URL (on the server or through the tunnel): http://127.0.0.1:18080
+
+  curl http://127.0.0.1:18080/healthz
+  curl http://127.0.0.1:18080/readyz
+  curl 'http://127.0.0.1:18080/api/v1/products?limit=20&offset=0'
+
+Health
+------
+GET    /healthz   API liveness
+GET    /readyz    Database readiness
+
+Catalog
+-------
+GET    /api/v1/products        List active products (limit and offset; max limit 100)
+GET    /api/v1/products/{id}   Fetch one product by UUID
+POST   /api/v1/products        Create a product (currently requires no API token)
+
+Product creation JSON: sku, name, description, price_cents, currency, stock.
+price_cents is an integer amount in minor currency units.
+
+Account and sign-in
+-------------------
+METHOD PATH                                          AUTH    REQUEST / RESULT
+POST   /api/v1/auth/register                         No      email, username, password and profile fields -> 201 session
+POST   /api/v1/auth/login                            No      login (username or email), password -> 200 session
+POST   /api/v1/auth/logout                           Bearer  Revoke current session -> 204
+GET    /api/v1/auth/me                               Bearer  Current account -> 200
+PUT    /api/v1/auth/me/profile                       Bearer  Update profile fields -> 200 account
+POST   /api/v1/auth/me/credentials                   Bearer  username, password (one-time social account setup) -> 200 account
+POST   /api/v1/auth/oauth/{provider}/challenge       No      Empty body -> 200 with nonce
+POST   /api/v1/auth/oauth/{provider}                 No      id_token -> 200 session
+POST   /api/v1/auth/me/providers/{provider}/challenge Bearer Empty body -> 200 with nonce
+POST   /api/v1/auth/me/providers/{provider}           Bearer id_token -> 204
+
+JSON request bodies use Content-Type: application/json. Bearer routes require
+Authorization: Bearer <access_token>. Sign-in and registration return
+access_token, token_type, expires_at, and user. Sessions expire after 24 hours.
+
+Profile fields: first_name, last_name, address, phone_number, emirates_id.
+After an Emirates ID is on file, omit it from subsequent updates to keep it.
+
+For {provider}, use google or apple. Obtain a nonce, pass it to the provider
+when requesting the ID token, then submit that token to the matching API route.
+Google and Apple client IDs are not configured on this deployment; their
+endpoints return 503 until the applicable client ID is set.
+
+GET routes also support HEAD. CORS preflight OPTIONS requests are handled by
+middleware for allowed origins. There are no cart, order or payment routes yet.
