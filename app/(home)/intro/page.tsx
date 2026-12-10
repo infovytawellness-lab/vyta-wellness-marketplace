@@ -1,11 +1,12 @@
-"use client";
+import { IntroPlayer } from "@/components/intro/IntroPlayer";
 
-const Intro = () => {
-  return (
-    <main className="flex-1 bg-gray-900">
+/**
+ * The intro is gated client-side by IntroAccessGuard (see layout.tsx), which
+ * renders nothing on the server. The page is therefore never part of the
+ * prerendered UI and cannot be validated for instant navigation.
+ */
+export const instant = false;
 
-    </main>
-  )
+export default function IntroPage() {
+  return <IntroPlayer />;
 }
-
-export default Intro
