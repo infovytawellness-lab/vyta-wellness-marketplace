@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"net/url"
 	"os"
-	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -25,9 +24,12 @@ type Config struct {
 	GoogleClientID     string
 	AppleClientID      string
 	EmiratesIDKey      []byte
-	StoreCurrency      string
 	Storage            StorageConfig
 }
+
+// Currency is the only currency the store uses: UAE dirham. It is fixed on purpose,
+// not configurable, and the database rejects any other value.
+const Currency = "AED"
 
 // StorageConfig points at the S3-compatible bucket (Cloudflare R2) that holds product images.
 type StorageConfig struct {
@@ -45,8 +47,6 @@ type StorageConfig struct {
 func (s StorageConfig) Enabled() bool {
 	return s.Endpoint != "" && s.Bucket != "" && s.AccessKeyID != "" && s.SecretAccessKey != ""
 }
-
-var currencyPattern = regexp.MustCompile(`^[A-Z]{3}$`)
 
 // IsProduction reports whether the service runs in production mode.
 func (c Config) IsProduction() bool { return c.Env == "production" }
@@ -82,7 +82,6 @@ func Load() (Config, error) {
 		GoogleClientID:     strings.TrimSpace(os.Getenv("AUTH_GOOGLE_CLIENT_ID")),
 		AppleClientID:      strings.TrimSpace(os.Getenv("AUTH_APPLE_CLIENT_ID")),
 		EmiratesIDKey:      emiratesIDKey,
-		StoreCurrency:      strings.ToUpper(strings.TrimSpace(getEnv("STORE_CURRENCY", "AED"))),
 		Storage: StorageConfig{
 			Endpoint:        strings.TrimRight(strings.TrimSpace(os.Getenv("STORAGE_ENDPOINT")), "/"),
 			Region:          strings.TrimSpace(getEnv("STORAGE_REGION", "auto")),
@@ -95,9 +94,6 @@ func Load() (Config, error) {
 
 	if cfg.DatabaseURL == "" {
 		return Config{}, errors.New("DATABASE_URL is required")
-	}
-	if !currencyPattern.MatchString(cfg.StoreCurrency) {
-		return Config{}, errors.New("STORE_CURRENCY must be a 3-letter ISO 4217 code, e.g. AED")
 	}
 	for name, raw := range map[string]string{"STORAGE_ENDPOINT": cfg.Storage.Endpoint, "STORAGE_PUBLIC_BASE_URL": cfg.Storage.PublicBaseURL} {
 		if raw == "" {

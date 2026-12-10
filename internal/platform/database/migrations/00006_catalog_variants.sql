@@ -144,7 +144,7 @@ INSERT INTO option_types (code, name, sort_order) VALUES
 ALTER TABLE products
     ADD COLUMN sku         text,
     ADD COLUMN price_cents bigint,
-    ADD COLUMN currency    char(3) NOT NULL DEFAULT 'USD',
+    ADD COLUMN currency    char(3) NOT NULL DEFAULT 'AED',
     ADD COLUMN stock       integer NOT NULL DEFAULT 0,
     ADD COLUMN is_active   boolean NOT NULL DEFAULT true;
 

@@ -32,7 +32,7 @@ type Service struct {
 }
 
 // NewService creates a catalog service. store may be nil; currency is the store currency
-// (e.g. AED) given to new variants.
+// (AED) given to new variants.
 func NewService(repo *Repository, store ObjectStore, currency string, log *slog.Logger) *Service {
 	return &Service{repo: repo, store: store, currency: currency, log: log}
 }

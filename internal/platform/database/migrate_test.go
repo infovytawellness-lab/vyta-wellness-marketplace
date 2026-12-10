@@ -18,9 +18,13 @@ func TestVariantMigrationKeepsExistingProducts(t *testing.T) {
 	if _, err := database.MigrateTo(ctx, db, 5); err != nil {
 		t.Fatal(err)
 	}
+	// The first product uses the old schema's default currency; every price must end up in AED.
+	if _, err := db.Exec(ctx, `INSERT INTO products (sku, slug, name, price_cents, stock, is_active)
+		VALUES ('VIT-C-500', 'vitamin-c-500mg', 'Vitamin C 500mg', 1299, 10, true)`); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := db.Exec(ctx, `INSERT INTO products (sku, slug, name, price_cents, currency, stock, is_active)
-		VALUES ('VIT-C-500', 'vitamin-c-500mg', 'Vitamin C 500mg', 1299, 'USD', 10, true),
-		       ('OLD-1', 'old-product', 'Old Product', 500, 'AED', 0, false)`); err != nil {
+		VALUES ('OLD-1', 'old-product', 'Old Product', 500, 'AED', 0, false)`); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := database.Migrate(ctx, db); err != nil {
@@ -52,7 +56,7 @@ func TestVariantMigrationKeepsExistingProducts(t *testing.T) {
 	}
 	want := []row{
 		{"old-product", "archived", false, "OLD-1", 500, "AED", 0, true},
-		{"vitamin-c-500mg", "active", true, "VIT-C-500", 1299, "USD", 10, true},
+		{"vitamin-c-500mg", "active", true, "VIT-C-500", 1299, "AED", 10, true},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("got %+v", got)

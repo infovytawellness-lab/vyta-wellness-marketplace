@@ -53,10 +53,10 @@ func Routes(cfg config.Config, log *slog.Logger, db *pgxpool.Pool) *http.ServeMu
 		objectStore, presigner = client, client
 	}
 
-	catalogHandler := catalog.NewHandler(catalog.NewService(catalog.NewRepository(db), objectStore, cfg.StoreCurrency, log), guard, log)
+	catalogHandler := catalog.NewHandler(catalog.NewService(catalog.NewRepository(db), objectStore, config.Currency, log), guard, log)
 
 	health.NewHandler(db).Register(mux)
-	site.NewHandler(cfg.StoreCurrency).Register(mux)
+	site.NewHandler(config.Currency).Register(mux)
 	auth.NewHandler(authService, log).Register(mux)
 	category.NewHandler(category.NewService(category.NewRepository(db)), guard, log, catalogHandler.ListProducts).Register(mux)
 	catalogHandler.Register(mux)

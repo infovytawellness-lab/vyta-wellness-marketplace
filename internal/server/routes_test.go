@@ -27,7 +27,7 @@ type api struct {
 func newAPI(t *testing.T) *api {
 	t.Helper()
 	db := dbtest.New(t)
-	cfg := config.Config{StoreCurrency: "AED", EmiratesIDKey: make([]byte, 32)}
+	cfg := config.Config{EmiratesIDKey: make([]byte, 32)}
 	return &api{t: t, mux: Routes(cfg, slog.New(slog.NewTextHandler(io.Discard, nil)), db), db: db}
 }
 
@@ -449,5 +449,9 @@ func TestCatalogFlow(t *testing.T) {
 	cfg := a.must(http.StatusOK, "GET", "/api/v1/config", "", nil).data(t)
 	if cfg["currency"] != "AED" {
 		t.Fatalf("config: %v", cfg)
+	}
+	// The database refuses any currency other than AED.
+	if _, err := a.db.Exec(t.Context(), `UPDATE product_variants SET currency = 'EUR'`); err == nil {
+		t.Fatal("a non-AED currency must be rejected by the database")
 	}
 }

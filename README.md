@@ -59,7 +59,9 @@ price, old price (`compare_at_price_cents`), stock and reward points. New produc
 publishing needs a priced active variant and a category. Product images live in Cloudflare R2: the
 admin app asks for a pre-signed upload URL, uploads the file directly, then attaches its key.
 
-Prices are stored as integer minor units (`price_cents`) to avoid floating-point rounding errors.
+All prices are in **AED** (UAE dirham) only; the currency is fixed in code and the database rejects
+any other. Prices are stored as integer fils (`price_cents`, 1 AED = 100) to avoid floating-point
+rounding errors.
 
 ### Account and sign-in API
 
@@ -182,7 +184,6 @@ e.g. `00008_nutrition.sql`, using `-- +goose Up` / `-- +goose Down` sections.
 | `AUTH_EMIRATES_ID_KEY`  | —                       | Base64-encoded 32-byte key; required to save an Emirates ID |
 | `AUTH_GOOGLE_CLIENT_ID` | —                      | Expected Google ID-token audience |
 | `AUTH_APPLE_CLIENT_ID` | —                       | Expected Apple ID-token audience |
-| `STORE_CURRENCY`       | `AED`                   | Currency of new product variants |
 | `STORAGE_ENDPOINT`     | —                       | R2 S3 endpoint, `https://<account-id>.r2.cloudflarestorage.com` |
 | `STORAGE_REGION`       | `auto`                  | Region for request signing |
 | `STORAGE_BUCKET`       | —                       | Bucket holding product images |
