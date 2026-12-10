@@ -1,271 +1,149 @@
 {
   "info": {
     "name": "Vyta Wellness Marketplace API",
-    "description": "All 91 API routes. Start with Health > Liveness. The deployed API is reachable through the SSH tunnel documented in endpoints.txt. Set accessToken in your local Postman variables from a successful registration or login. Use a disposable database when running the full collection: some requests create or modify records, and Logout revokes its token. Google and Apple routes require the relevant client ID on the server.",
+    "description": "Vyta Wellness Marketplace API - all 95 requests, in the order they can be run.\n\n1. Set baseUrl (e.g. http://localhost:8080), email, username and password for a test customer, and adminLogin / adminPassword for an admin account.\n2. Run the collection top to bottom (Collection Runner) or click through it. Ids and tokens are saved automatically, and every request checks its status code.\n3. 'Upload file to R2' needs a real image file: choose one in its Body tab, and set size_bytes in 'Get upload URL' to its size.\n4. Folder 16 cleans up what the run created.\n\nSocial sign-in requests return 503 until Google/Apple client ids are configured on the server. Money is in fils (cents) of AED.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://127.0.0.1:18080"
-    },
-    {
-      "key": "accessToken",
-      "value": "",
-      "description": "Local bearer token from registration or login."
-    },
-    {
-      "key": "email",
-      "value": "tester@example.test"
-    },
-    {
-      "key": "username",
-      "value": "vyta_tester"
-    },
-    {
-      "key": "password",
-      "value": "",
-      "description": "Set locally; at least 15 characters."
-    },
-    {
-      "key": "emiratesId",
-      "value": "",
-      "description": "Set locally for registration. Use a synthetic format-valid value for testing."
-    },
-    {
-      "key": "provider",
-      "value": "google",
-      "description": "Set to google or apple."
-    },
-    {
-      "key": "idToken",
-      "value": "",
-      "description": "ID token issued by the provider using the nonce from the matching challenge request."
-    },
-    {
-      "key": "adminToken",
-      "value": "",
-      "description": "Bearer token of an admin or manager account (set role with SQL on the server for the first admin)."
-    },
-    {
-      "key": "productId",
-      "value": "",
-      "description": "Copy data.id from Create product."
-    },
-    {
-      "key": "productSlug",
-      "value": "",
-      "description": "A product slug or id."
-    },
-    {
-      "key": "variantId",
-      "value": ""
-    },
-    {
-      "key": "categoryId",
-      "value": ""
-    },
-    {
-      "key": "categoryPath",
-      "value": "protein/whey-protein",
-      "description": "For example protein/whey-protein."
-    },
-    {
-      "key": "brandId",
-      "value": ""
-    },
-    {
-      "key": "tagId",
-      "value": ""
-    },
-    {
-      "key": "optionTypeId",
-      "value": ""
-    },
-    {
-      "key": "optionValueId",
-      "value": ""
-    },
-    {
-      "key": "objectKey",
-      "value": "",
-      "description": "From Get upload URL, or an existing file in the bucket."
-    },
-    {
-      "key": "mediaId",
-      "value": ""
-    },
-    {
-      "key": "accountId",
-      "value": "",
-      "description": "Account to change the role of."
-    },
-    {
-      "key": "reviewId",
-      "value": "",
-      "description": "Copy data.id from Write a review."
-    },
-    {
-      "key": "relatedProductId",
-      "value": "",
-      "description": "Another product's id."
-    }
-  ],
   "item": [
     {
-      "name": "Health",
+      "name": "1. Health",
       "item": [
         {
           "name": "Liveness",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/healthz"
-          }
+            "url": "{{baseUrl}}/healthz",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Readiness",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/readyz"
-          }
+            "url": "{{baseUrl}}/readyz",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
-      ]
+      ],
+      "auth": {
+        "type": "noauth"
+      }
     },
     {
-      "name": "Store and categories",
+      "name": "2. Store and categories",
       "item": [
         {
           "name": "Store config",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/config"
-          }
+            "url": "{{baseUrl}}/api/v1/config",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"currency is AED\", () => pm.expect(pm.response.json().data.currency).to.eql(\"AED\"));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Category menu tree",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/categories/tree"
-          }
+            "url": "{{baseUrl}}/api/v1/categories/tree",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Category page",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/categories/{{categoryPath}}"
-          }
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryPath}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Products in category",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/categories/{{categoryPath}}/products?sort=price_asc"
-          }
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryPath}}/products?sort=price_asc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
-      ]
+      ],
+      "auth": {
+        "type": "noauth"
+      }
     },
     {
-      "name": "Products",
-      "item": [
-        {
-          "name": "List products",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/products?limit=20&offset=0&sort=newest",
-            "description": "Parameters: category, q, brand, tags, ingredients, price_min, price_max (cents), on_sale, in_stock, is_new, featured, sort (relevance, newest, price_asc, price_desc, discount, name), limit, offset."
-          }
-        },
-        {
-          "name": "Search products",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/products?q=whey"
-          }
-        },
-        {
-          "name": "Filter products",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/products?category=protein&tags=vegan&on_sale=true&in_stock=true&price_max=6000"
-          }
-        },
-        {
-          "name": "Product facets",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/products/facets?category=protein"
-          }
-        },
-        {
-          "name": "Get product by slug or id",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}"
-          }
-        },
-        {
-          "name": "Variant availability",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/variants/{{variantId}}/availability"
-          }
-        },
-        {
-          "name": "Search suggestions",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/search/suggest?q=whe"
-          }
-        },
-        {
-          "name": "Nutrition facts",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/nutrition?flavor={{optionValueId}}",
-            "description": "Leave flavor empty for the default variant's flavor."
-          }
-        },
-        {
-          "name": "Related products",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/related?type=similar&limit=8",
-            "description": "type: similar, bought_together, upsell."
-          }
-        },
-        {
-          "name": "Review summary",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/reviews/summary"
-          }
-        },
-        {
-          "name": "Reviews",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/reviews?sort=newest&limit=10",
-            "description": "sort: newest, helpful, rating_desc, rating_asc. Filter: rating=1-5."
-          }
-        },
-        {
-          "name": "Products sorted by rating",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/products?sort=rating&min_rating=4"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Sign-in",
+      "name": "3. Sign-in",
       "item": [
         {
           "name": "Register",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/register",
-            "description": "Creates an account. To call protected routes, copy access_token from the response into the local accessToken variable.",
             "header": [
               {
                 "key": "Content-Type",
@@ -280,15 +158,31 @@
                   "language": "json"
                 }
               }
+            },
+            "description": "Creates the test customer from the email, username and password variables (409 if it already exists - then Password login signs in). Saves accessToken and accountId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is one of [201, 409]\", () => pm.expect([201, 409]).to.include(pm.response.code));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"accessToken\", j.access_token);",
+                  "  pm.collectionVariables.set(\"accountId\", j.user.id);",
+                  "}"
+                ]
+              }
             }
-          }
+          ]
         },
         {
           "name": "Password login",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/login",
-            "description": "Use your username or email. Copy access_token from the response into the local accessToken variable.",
             "header": [
               {
                 "key": "Content-Type",
@@ -303,23 +197,51 @@
                   "language": "json"
                 }
               }
+            },
+            "description": "Username or email. Saves accessToken."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"accessToken\", j.access_token);",
+                  "  pm.collectionVariables.set(\"accountId\", j.user.id);",
+                  "}"
+                ]
+              }
             }
-          }
+          ]
         },
         {
           "name": "Request social sign-in challenge",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/oauth/{{provider}}/challenge",
-            "description": "Pass the returned nonce to the provider when requesting an ID token. The nonce expires after five minutes and can be used once."
-          }
+            "header": [],
+            "description": "503 until the Google/Apple client id is configured on the server."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is one of [200, 503]\", () => pm.expect([200, 503]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Social sign-in",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/oauth/{{provider}}",
-            "description": "Submit the provider ID token for the sign-in nonce, then copy access_token from the response into the local accessToken variable.",
             "header": [
               {
                 "key": "Content-Type",
@@ -334,37 +256,57 @@
                   "language": "json"
                 }
               }
+            },
+            "description": "Needs a real Google/Apple ID token; 503 until the provider is configured."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is one of [200, 401, 503]\", () => pm.expect([200, 401, 503]).to.include(pm.response.code));"
+                ]
+              }
             }
-          }
+          ]
         }
-      ]
+      ],
+      "auth": {
+        "type": "noauth"
+      }
     },
     {
-      "name": "My account",
-      "auth": {
-        "type": "bearer",
-        "bearer": [
-          {
-            "key": "token",
-            "value": "{{accessToken}}",
-            "type": "string"
-          }
-        ]
-      },
+      "name": "4. My account",
       "item": [
         {
           "name": "Get current account",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/auth/me"
-          }
+            "url": "{{baseUrl}}/api/v1/auth/me",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"accountId\", j.id || (j.data && j.data.id) || pm.collectionVariables.get('accountId'));",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update profile",
           "request": {
             "method": "PUT",
             "url": "{{baseUrl}}/api/v1/auth/me/profile",
-            "description": "If the account does not yet have an Emirates ID on file, add the emirates_id field to the JSON body. Otherwise the example preserves the stored ID.",
             "header": [
               {
                 "key": "Content-Type",
@@ -373,21 +315,32 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"Account\",\n  \"address\": \"Dubai, UAE\",\n  \"phone_number\": \"+971501234567\"\n}",
+              "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"Account\",\n  \"address\": \"Dubai, UAE\",\n  \"phone_number\": \"+971501234567\",\n  \"emirates_id\": \"{{emiratesId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
+            },
+            "description": "emirates_id is required until one is on file; after that, leave it out (or empty) to keep the stored one."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
             }
-          }
+          ]
         },
         {
           "name": "Set password credentials",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/me/credentials",
-            "description": "One-time setup for an account created through social sign-in.",
             "header": [
               {
                 "key": "Content-Type",
@@ -402,23 +355,45 @@
                   "language": "json"
                 }
               }
+            },
+            "description": "One-time setup for accounts created with Google/Apple. Accounts that already have a password get 409."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is one of [200, 409]\", () => pm.expect([200, 409]).to.include(pm.response.code));"
+                ]
+              }
             }
-          }
+          ]
         },
         {
           "name": "Request provider linking challenge",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/me/providers/{{provider}}/challenge",
-            "description": "Pass the returned linking nonce to the provider when requesting an ID token. Keep the same bearer token for Link provider."
-          }
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is one of [200, 503]\", () => pm.expect([200, 503]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Link provider",
           "request": {
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/me/providers/{{provider}}",
-            "description": "Use an ID token for the linking nonce, not a sign-in nonce.",
             "header": [
               {
                 "key": "Content-Type",
@@ -434,21 +409,75 @@
                 }
               }
             }
-          }
-        },
-        {
-          "name": "Logout",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/v1/auth/logout",
-            "description": "Revokes the bearer token used for this request."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is one of [204, 401, 503]\", () => pm.expect([204, 401, 503]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
         }
-      ]
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{accessToken}}",
+            "type": "string"
+          }
+        ]
+      }
     },
     {
-      "name": "Admin - accounts",
+      "name": "5. Admin - sign in and accounts",
       "item": [
+        {
+          "name": "Sign in as admin",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{adminLogin}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Set adminLogin and adminPassword first (an admin or manager account). Saves adminToken.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"adminToken\", j.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "Set account role",
           "request": {
@@ -462,7 +491,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"role\": \"manager\"\n}",
+              "raw": "{\n  \"role\": \"customer\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -470,7 +499,18 @@
               }
             },
             "description": "Admin only. Roles: customer, support, manager, admin. You cannot change your own role."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ],
       "auth": {
@@ -485,14 +525,26 @@
       }
     },
     {
-      "name": "Admin - categories",
+      "name": "6. Admin - categories",
       "item": [
         {
           "name": "List categories",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/categories"
-          }
+            "url": "{{baseUrl}}/api/v1/admin/categories",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create category",
@@ -507,21 +559,48 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Plant Protein Bars\",\n  \"slug\": \"\",\n  \"parent_id\": \"{{categoryId}}\",\n  \"description\": \"\",\n  \"image_url\": \"\",\n  \"sort_order\": 0,\n  \"is_active\": true,\n  \"show_in_menu\": true,\n  \"seo_title\": \"\",\n  \"seo_description\": \"\"\n}",
+              "raw": "{\n  \"name\": \"Protein Bars {{$timestamp}}\",\n  \"slug\": \"\",\n  \"parent_id\": null,\n  \"description\": \"\",\n  \"image_url\": \"\",\n  \"sort_order\": 0,\n  \"is_active\": true,\n  \"show_in_menu\": true,\n  \"seo_title\": \"\",\n  \"seo_description\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"categoryId\", j.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get category",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}"
-          }
+            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update category",
@@ -536,14 +615,25 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Protein Bars\",\n  \"slug\": \"protein-bars\",\n  \"parent_id\": null,\n  \"sort_order\": 1,\n  \"is_active\": true,\n  \"show_in_menu\": true\n}",
+              "raw": "{\n  \"name\": \"Protein Bars and Snacks {{$timestamp}}\",\n  \"slug\": \"\",\n  \"parent_id\": null,\n  \"sort_order\": 1,\n  \"is_active\": true,\n  \"show_in_menu\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Reorder categories",
@@ -565,15 +655,18 @@
                 }
               }
             }
-          }
-        },
-        {
-          "name": "Delete category",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}",
-            "description": "Fails with 409 while the category has sub-categories or products."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
         }
       ],
       "auth": {
@@ -588,14 +681,366 @@
       }
     },
     {
-      "name": "Admin - products",
+      "name": "7. Admin - brands, tags, options",
+      "item": [
+        {
+          "name": "List brands",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/brands",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create brand",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/brands",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vyta Labs {{$timestamp}}\",\n  \"slug\": \"\",\n  \"logo_url\": \"\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"brandId\", j.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update brand",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/brands/{{brandId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vyta Labs Pro {{$timestamp}}\",\n  \"slug\": \"\",\n  \"logo_url\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List tags",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/tags?type=dietary",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create tag",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/tags",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vegan {{$timestamp}}\",\n  \"slug\": \"\",\n  \"type\": \"dietary\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Types: dietary, concept, certification, ingredient, opportunity."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"tagId\", j.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update tag",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/tags/{{tagId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plant Based {{$timestamp}}\",\n  \"slug\": \"\",\n  \"type\": \"dietary\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List option types",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/option-types",
+            "header": [],
+            "description": "size and flavor exist from the start. Saves the flavor type as optionTypeId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"optionTypeId\", (j.data.find(t => t.code === 'flavor') || j.data[0]).id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create option type",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/option-types",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"color_{{$timestamp}}\",\n  \"name\": \"Color\",\n  \"sort_order\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List option values",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/option-types/{{optionTypeId}}/values",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create option value",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/option-types/{{optionTypeId}}/values",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"Banoffee Pie {{$timestamp}}\",\n  \"image_url\": \"\",\n  \"sort_order\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"optionValueId\", j.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update option value",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/option-values/{{optionValueId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"Banoffee {{$timestamp}}\",\n  \"image_url\": \"\",\n  \"sort_order\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "8. Admin - products",
       "item": [
         {
           "name": "List products (all statuses)",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/products?status=draft"
-          }
+            "url": "{{baseUrl}}/api/v1/admin/products?status=draft",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create product",
@@ -610,22 +1055,50 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Supreme Whey Protein 907g\",\n  \"slug\": \"\",\n  \"short_description\": \"24 g protein per serving\",\n  \"description\": \"\",\n  \"brand_id\": \"{{brandId}}\",\n  \"is_featured\": false,\n  \"ingredients_text\": \"Whey protein concentrate (milk), cocoa\",\n  \"allergen_warning\": \"May contain traces of soya, egg and gluten.\",\n  \"usage_instructions\": \"Mix 3 scoops (30 g) with 300 ml of water.\",\n  \"recommended_daily_portion\": \"Up to 4 servings a day.\",\n  \"warnings\": \"Do not exceed the recommended daily portion.\",\n  \"legal_notice\": \"Food supplement. With sweeteners.\",\n  \"seo_title\": \"\",\n  \"seo_description\": \"\"\n}",
+              "raw": "{\n  \"name\": \"Supreme Whey Protein 907g {{$timestamp}}\",\n  \"slug\": \"\",\n  \"short_description\": \"24 g protein per serving\",\n  \"description\": \"High-quality whey protein.\",\n  \"brand_id\": \"{{brandId}}\",\n  \"is_featured\": true,\n  \"ingredients_text\": \"Whey protein concentrate (milk), cocoa, sweetener (sucralose)\",\n  \"allergen_warning\": \"Contains milk. May contain traces of soya, egg and gluten.\",\n  \"usage_instructions\": \"Mix 1 scoop (30 g) with 250 ml of water or milk.\",\n  \"recommended_daily_portion\": \"Up to 3 servings a day.\",\n  \"warnings\": \"Do not exceed the recommended daily portion.\",\n  \"legal_notice\": \"Food supplement. Not a substitute for a varied diet.\",\n  \"seo_title\": \"\",\n  \"seo_description\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "Creates a draft. Copy data.id into productId."
-          }
+            "description": "Creates a draft. Saves productId and productSlug."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"productId\", j.data.id);",
+                  "  pm.collectionVariables.set(\"productSlug\", j.data.slug);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Get product",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}"
-          }
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update product",
@@ -640,14 +1113,29 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Supreme Whey Protein 907g\",\n  \"slug\": \"\",\n  \"short_description\": \"24 g protein per serving\",\n  \"description\": \"\",\n  \"brand_id\": \"{{brandId}}\",\n  \"is_featured\": false,\n  \"ingredients_text\": \"Whey protein concentrate (milk), cocoa\",\n  \"allergen_warning\": \"May contain traces of soya, egg and gluten.\",\n  \"usage_instructions\": \"Mix 3 scoops (30 g) with 300 ml of water.\",\n  \"recommended_daily_portion\": \"Up to 4 servings a day.\",\n  \"warnings\": \"Do not exceed the recommended daily portion.\",\n  \"legal_notice\": \"Food supplement. With sweeteners.\",\n  \"seo_title\": \"\",\n  \"seo_description\": \"\"\n}",
+              "raw": "{\n  \"name\": \"Supreme Whey Protein 907g {{$timestamp}}\",\n  \"slug\": \"\",\n  \"short_description\": \"24 g protein per serving\",\n  \"description\": \"High-quality whey protein.\",\n  \"brand_id\": \"{{brandId}}\",\n  \"is_featured\": true,\n  \"ingredients_text\": \"Whey protein concentrate (milk), cocoa, sweetener (sucralose)\",\n  \"allergen_warning\": \"Contains milk. May contain traces of soya, egg and gluten.\",\n  \"usage_instructions\": \"Mix 1 scoop (30 g) with 250 ml of water or milk.\",\n  \"recommended_daily_portion\": \"Up to 3 servings a day.\",\n  \"warnings\": \"Do not exceed the recommended daily portion.\",\n  \"legal_notice\": \"Food supplement. Not a substitute for a varied diet.\",\n  \"seo_title\": \"\",\n  \"seo_description\": \"\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"productSlug\", j.data.slug);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Set categories",
@@ -669,7 +1157,18 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Set tags",
@@ -691,29 +1190,55 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Publish product",
+          "name": "Create a second product (for related products)",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/publish",
-            "description": "Needs an active variant with a price above zero and at least one category."
-          }
-        },
-        {
-          "name": "Archive product",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/archive"
-          }
-        },
-        {
-          "name": "Delete (archive) product",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}"
-          }
+            "url": "{{baseUrl}}/api/v1/admin/products",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Creatine Monohydrate 300g {{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"relatedProductId\", j.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
         }
       ],
       "auth": {
@@ -728,14 +1253,26 @@
       }
     },
     {
-      "name": "Admin - variants",
+      "name": "9. Admin - variants and publishing",
       "item": [
         {
           "name": "List variants",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/variants"
-          }
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/variants",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create variant",
@@ -750,15 +1287,30 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"SW-907-BANOFFEE\",\n  \"barcode\": \"\",\n  \"price_cents\": 5285,\n  \"compare_at_price_cents\": null,\n  \"stock\": 50,\n  \"net_weight_g\": 907,\n  \"serving_size_text\": \"3 scoops (30 g)\",\n  \"serving_size_g\": 30,\n  \"servings_per_container\": 30,\n  \"reward_points\": 285,\n  \"is_default\": true,\n  \"is_active\": true,\n  \"sort_order\": 0,\n  \"option_value_ids\": [\n    \"{{optionValueId}}\"\n  ]\n}",
+              "raw": "{\n  \"sku\": \"SW-907-{{$timestamp}}\",\n  \"barcode\": \"\",\n  \"price_cents\": 5285,\n  \"compare_at_price_cents\": 6000,\n  \"stock\": 50,\n  \"low_stock_threshold\": 5,\n  \"net_weight_g\": 907,\n  \"serving_size_text\": \"1 scoop (30 g)\",\n  \"serving_size_g\": 30,\n  \"servings_per_container\": 30,\n  \"reward_points\": 285,\n  \"is_default\": true,\n  \"is_active\": true,\n  \"sort_order\": 0,\n  \"option_value_ids\": [\n    \"{{optionValueId}}\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "Copy data.id into variantId."
-          }
+            "description": "Saves variantId. The first variant becomes the default."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"variantId\", j.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Update variant",
@@ -773,241 +1325,46 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sku\": \"SW-907-BANOFFEE\",\n  \"barcode\": \"\",\n  \"price_cents\": 5285,\n  \"compare_at_price_cents\": null,\n  \"stock\": 50,\n  \"net_weight_g\": 907,\n  \"serving_size_text\": \"3 scoops (30 g)\",\n  \"serving_size_g\": 30,\n  \"servings_per_container\": 30,\n  \"reward_points\": 285,\n  \"is_default\": true,\n  \"is_active\": true,\n  \"sort_order\": 0,\n  \"option_value_ids\": [\n    \"{{optionValueId}}\"\n  ]\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Delete variant",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/v1/admin/variants/{{variantId}}"
-          }
-        }
-      ],
-      "auth": {
-        "type": "bearer",
-        "bearer": [
-          {
-            "key": "token",
-            "value": "{{adminToken}}",
-            "type": "string"
-          }
-        ]
-      }
-    },
-    {
-      "name": "Admin - brands, tags, options",
-      "item": [
-        {
-          "name": "List brands",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/brands"
-          }
-        },
-        {
-          "name": "Create brand",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/v1/admin/brands",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Vyta Labs\",\n  \"slug\": \"\",\n  \"logo_url\": \"\",\n  \"is_active\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Update brand",
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/api/v1/admin/brands/{{brandId}}",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Vyta Labs\",\n  \"slug\": \"vyta-labs\",\n  \"logo_url\": \"\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Delete brand",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/v1/admin/brands/{{brandId}}"
-          }
-        },
-        {
-          "name": "List tags",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/tags?type=dietary"
-          }
-        },
-        {
-          "name": "Create tag",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/v1/admin/tags",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Vegan\",\n  \"slug\": \"\",\n  \"type\": \"dietary\"\n}",
+              "raw": "{\n  \"sku\": \"SW-907-{{$timestamp}}\",\n  \"barcode\": \"\",\n  \"price_cents\": 5285,\n  \"compare_at_price_cents\": 6000,\n  \"stock\": 50,\n  \"low_stock_threshold\": 5,\n  \"net_weight_g\": 907,\n  \"serving_size_text\": \"1 scoop (30 g)\",\n  \"serving_size_g\": 30,\n  \"servings_per_container\": 30,\n  \"reward_points\": 285,\n  \"is_default\": true,\n  \"is_active\": true,\n  \"sort_order\": 0,\n  \"option_value_ids\": [\n    \"{{optionValueId}}\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "Types: dietary, concept, certification, ingredient, opportunity."
-          }
-        },
-        {
-          "name": "Update tag",
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/api/v1/admin/tags/{{tagId}}",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Vegan\",\n  \"slug\": \"vegan\",\n  \"type\": \"dietary\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+            "description": "Leave stock out to keep the current stock; a new value is recorded in the stock history."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
               }
             }
-          }
+          ]
         },
         {
-          "name": "Delete tag",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/v1/admin/tags/{{tagId}}"
-          }
-        },
-        {
-          "name": "List option types",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/option-types",
-            "description": "size and flavor exist from the start. Copy an id into optionTypeId."
-          }
-        },
-        {
-          "name": "Create option type",
+          "name": "Publish product",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/v1/admin/option-types",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"code\": \"color\",\n  \"name\": \"Color\",\n  \"sort_order\": 3\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/publish",
+            "header": [],
+            "description": "Needs an active variant with a price above zero and at least one category."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
               }
             }
-          }
-        },
-        {
-          "name": "List option values",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/option-types/{{optionTypeId}}/values"
-          }
-        },
-        {
-          "name": "Create option value",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/v1/admin/option-types/{{optionTypeId}}/values",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"value\": \"Banoffee Pie\",\n  \"image_url\": \"\",\n  \"sort_order\": 0\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Update option value",
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/api/v1/admin/option-values/{{optionValueId}}",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"value\": \"Banoffee Pie\",\n  \"image_url\": \"\",\n  \"sort_order\": 0\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Delete option value",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/v1/admin/option-values/{{optionValueId}}"
-          }
+          ]
         }
       ],
       "auth": {
@@ -1022,7 +1379,7 @@
       }
     },
     {
-      "name": "Admin - product images",
+      "name": "10. Admin - product images",
       "item": [
         {
           "name": "Get upload URL",
@@ -1037,15 +1394,65 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"content_type\": \"image/png\",\n  \"size_bytes\": 204800\n}",
+              "raw": "{\n  \"content_type\": \"image/png\",\n  \"size_bytes\": 1024\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "PUT the file to data.upload_url with data.headers, then attach data.object_key to a product."
-          }
+            "description": "size_bytes must be the real file size. Saves uploadUrl and objectKey. The link works for 10 minutes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"uploadUrl\", j.data.upload_url);",
+                  "  pm.collectionVariables.set(\"objectKey\", j.data.object_key);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Upload file to R2",
+          "request": {
+            "method": "PUT",
+            "url": "{{uploadUrl}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "image/png"
+              }
+            ],
+            "body": {
+              "mode": "file",
+              "file": {
+                "src": ""
+              }
+            },
+            "description": "Body -> binary -> choose a PNG of exactly size_bytes bytes. This goes straight to Cloudflare R2, not to the API.",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Attach image to product",
@@ -1067,8 +1474,23 @@
                 }
               }
             },
-            "description": "The object must already be in the bucket (uploaded, or one of the existing images)."
-          }
+            "description": "The file must already be in the bucket."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"mediaId\", j.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Reorder images",
@@ -1090,14 +1512,18 @@
                 }
               }
             }
-          }
-        },
-        {
-          "name": "Delete image",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/media/{{mediaId}}"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
       ],
       "auth": {
@@ -1112,149 +1538,7 @@
       }
     },
     {
-      "name": "My reviews and favorites",
-      "auth": {
-        "type": "bearer",
-        "bearer": [
-          {
-            "key": "token",
-            "value": "{{accessToken}}",
-            "type": "string"
-          }
-        ]
-      },
-      "item": [
-        {
-          "name": "Write a review",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/reviews",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"rating\": 5,\n  \"title\": \"Great taste\",\n  \"body\": \"Mixes well, no lumps.\",\n  \"language\": \"en\",\n  \"variant_id\": null,\n  \"scores\": {\n    \"flavor\": 5,\n    \"texture\": 4,\n    \"appearance\": 5,\n    \"dissolution\": 5\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "Waits for moderation. Copy data.id into reviewId."
-          }
-        },
-        {
-          "name": "Edit my review",
-          "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"rating\": 4,\n  \"title\": \"Good\",\n  \"body\": \"\",\n  \"scores\": {\n    \"flavor\": 4\n  }\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "Goes back to moderation."
-          }
-        },
-        {
-          "name": "Delete my review",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}"
-          }
-        },
-        {
-          "name": "Mark review helpful",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}/helpful"
-          }
-        },
-        {
-          "name": "Remove helpful vote",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}/helpful"
-          }
-        },
-        {
-          "name": "My reviews",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/me/reviews"
-          }
-        },
-        {
-          "name": "My favorites",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/me/favorites"
-          }
-        },
-        {
-          "name": "Add favorite",
-          "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/v1/me/favorites",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"product_id\": \"{{productId}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Remove favorite",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/api/v1/me/favorites/{{productId}}"
-          }
-        },
-        {
-          "name": "Product page (with is_favorite)",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}"
-          }
-        }
-      ]
-    },
-    {
-      "name": "Admin - product page",
-      "auth": {
-        "type": "bearer",
-        "bearer": [
-          {
-            "key": "token",
-            "value": "{{adminToken}}",
-            "type": "string"
-          }
-        ]
-      },
+      "name": "11. Admin - product page",
       "item": [
         {
           "name": "Set highlights",
@@ -1276,7 +1560,18 @@
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Set product details content",
@@ -1291,22 +1586,26 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"content\": [\n    {\n      \"type\": \"heading\",\n      \"text\": \"Why choose it\"\n    },\n    {\n      \"type\": \"text\",\n      \"text\": \"High-quality whey protein.\"\n    },\n    {\n      \"type\": \"image\",\n      \"url\": \"https://pub-xxxx.r2.dev/product-images/...\",\n      \"alt\": \"\"\n    },\n    {\n      \"type\": \"stats\",\n      \"items\": [\n        {\n          \"value\": \"24 g\",\n          \"label\": \"protein\"\n        }\n      ]\n    }\n  ]\n}",
+              "raw": "{\n  \"content\": [\n    {\n      \"type\": \"heading\",\n      \"text\": \"Why choose it\"\n    },\n    {\n      \"type\": \"text\",\n      \"text\": \"High-quality whey protein.\"\n    },\n    {\n      \"type\": \"stats\",\n      \"items\": [\n        {\n          \"value\": \"24 g\",\n          \"label\": \"protein\"\n        }\n      ]\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "Block types: heading, text, image, stats. Other fields are for the frontend."
-          }
-        },
-        {
-          "name": "Get nutrition tables",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/nutrition"
-          }
+            "description": "Block types: heading, text, image, stats. The other fields are up to the frontend."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Set nutrition tables",
@@ -1321,22 +1620,45 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tables\": [\n    {\n      \"option_value_id\": null,\n      \"basis_note\": \"per serving (30 g)\",\n      \"rows\": [\n        {\n          \"name\": \"Energy\",\n          \"unit\": \"kcal\",\n          \"per_serving\": 120,\n          \"per_100g\": 400,\n          \"per_daily_serving\": null,\n          \"ri_percent\": 6,\n          \"children\": []\n        },\n        {\n          \"name\": \"Fat\",\n          \"unit\": \"g\",\n          \"per_serving\": 1.5,\n          \"per_100g\": 5,\n          \"children\": [\n            {\n              \"name\": \"of which saturates\",\n              \"unit\": \"g\",\n              \"per_serving\": 0.9,\n              \"per_100g\": 3,\n              \"children\": []\n            }\n          ]\n        },\n        {\n          \"name\": \"Protein\",\n          \"unit\": \"g\",\n          \"per_serving\": 24,\n          \"per_100g\": 80,\n          \"children\": []\n        }\n      ]\n    }\n  ]\n}",
+              "raw": "{\n  \"tables\": [\n    {\n      \"option_value_id\": null,\n      \"basis_note\": \"per serving (30 g)\",\n      \"rows\": [\n        {\n          \"name\": \"Energy\",\n          \"unit\": \"kcal\",\n          \"per_serving\": 120,\n          \"per_100g\": 400,\n          \"per_daily_serving\": null,\n          \"ri_percent\": 6,\n          \"children\": []\n        },\n        {\n          \"name\": \"Fat\",\n          \"unit\": \"g\",\n          \"per_serving\": 1.5,\n          \"per_100g\": 5,\n          \"children\": [\n            {\n              \"name\": \"of which saturates\",\n              \"unit\": \"g\",\n              \"per_serving\": 0.9,\n              \"per_100g\": 3,\n              \"children\": []\n            }\n          ]\n        },\n        {\n          \"name\": \"Protein\",\n          \"unit\": \"g\",\n          \"per_serving\": 24,\n          \"per_100g\": 80,\n          \"children\": []\n        }\n      ]\n    },\n    {\n      \"option_value_id\": \"{{optionValueId}}\",\n      \"basis_note\": \"per serving, Banoffee flavor\",\n      \"rows\": [\n        {\n          \"name\": \"Energy\",\n          \"unit\": \"kcal\",\n          \"per_serving\": 124,\n          \"per_100g\": 413,\n          \"children\": []\n        }\n      ]\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             },
-            "description": "Replaces all tables. option_value_id: null = all flavors, or a flavor id for its own table."
-          }
+            "description": "Replaces all tables. option_value_id null = all flavors, or a flavor id for its own table."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "Get relations",
+          "name": "Get nutrition tables",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/relations"
-          }
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/nutrition",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Set relations",
@@ -1351,19 +1673,46 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"relations\": [\n    {\n      \"product_id\": \"{{relatedProductId}}\",\n      \"type\": \"similar\"\n    },\n    {\n      \"product_id\": \"{{relatedProductId}}\",\n      \"type\": \"bought_together\"\n    }\n  ]\n}",
+              "raw": "{\n  \"relations\": [\n    {\n      \"product_id\": \"{{relatedProductId}}\",\n      \"type\": \"upsell\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get relations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/relations",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
-      ]
-    },
-    {
-      "name": "Admin - stock",
+      ],
       "auth": {
         "type": "bearer",
         "bearer": [
@@ -1373,21 +1722,82 @@
             "type": "string"
           }
         ]
-      },
+      }
+    },
+    {
+      "name": "12. Admin - stock",
       "item": [
         {
           "name": "Inventory list",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/inventory?low_stock=true&q="
-          }
+            "url": "{{baseUrl}}/api/v1/admin/inventory?low_stock=false&q=",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Variant stock",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}"
-          }
+            "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add batch",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}/batches",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batch_code\": \"L{{$timestamp}}\",\n  \"best_before\": \"2027-12-31\",\n  \"quantity\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Adds the quantity to stock."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Adjust stock",
@@ -1409,50 +1819,59 @@
                 }
               }
             },
-            "description": "reason: adjust (any sign), restock or return (positive)."
-          }
+            "description": "reason: adjust (either sign), restock or return (positive only)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "List batches",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}/batches"
-          }
-        },
-        {
-          "name": "Add batch",
-          "request": {
-            "method": "POST",
             "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}/batches",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
               }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"batch_code\": \"L2412A\",\n  \"best_before\": \"2027-12-31\",\n  \"quantity\": 50\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "description": "Adds the quantity to stock."
-          }
+            }
+          ]
         },
         {
           "name": "Stock history",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}/movements?limit=50"
-          }
+            "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}/movements?limit=50",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
-      ]
-    },
-    {
-      "name": "Admin - reviews",
+      ],
       "auth": {
         "type": "bearer",
         "bearer": [
@@ -1462,31 +1881,956 @@
             "type": "string"
           }
         ]
-      },
+      }
+    },
+    {
+      "name": "13. Products (public)",
+      "item": [
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products?limit=20&offset=0&sort=newest",
+            "header": [],
+            "description": "Parameters: category, q, brand, tags, ingredients, price_min, price_max (cents), on_sale, in_stock, is_new, featured, min_rating, sort (relevance, newest, price_asc, price_desc, discount, name, rating), limit, offset."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products?q=whey",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filter products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products?category=protein&on_sale=true&in_stock=true&price_max=6000",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Products sorted by rating",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products?sort=rating&min_rating=1",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Product facets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/facets?category=protein",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get product by slug or id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Variant availability",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/variants/{{variantId}}/availability",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search suggestions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/search/suggest?q=whe",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nutrition facts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/nutrition?flavor={{optionValueId}}",
+            "header": [],
+            "description": "Leave flavor empty for the default variant's flavor."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Related products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/related?type=similar&limit=8",
+            "header": [],
+            "description": "type: similar, bought_together, upsell."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Review summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/reviews/summary",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/reviews?sort=newest&limit=10",
+            "header": [],
+            "description": "sort: newest, helpful, rating_desc, rating_asc. Filter: rating=1-5."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "name": "14. My reviews and favorites",
+      "item": [
+        {
+          "name": "Write a review",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/reviews",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"title\": \"Great taste\",\n  \"body\": \"Mixes well, no lumps.\",\n  \"language\": \"en\",\n  \"variant_id\": \"{{variantId}}\",\n  \"scores\": {\n    \"flavor\": 5,\n    \"texture\": 4,\n    \"appearance\": 5,\n    \"dissolution\": 5\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Waits for moderation. Saves reviewId."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code < 300) {",
+                  "  const j = pm.response.json();",
+                  "  pm.collectionVariables.set(\"reviewId\", j.data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Edit my review",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 4,\n  \"title\": \"Very good\",\n  \"body\": \"Mixes well, no lumps.\",\n  \"language\": \"en\",\n  \"variant_id\": \"{{variantId}}\",\n  \"scores\": {\n    \"flavor\": 5,\n    \"texture\": 4,\n    \"appearance\": 5,\n    \"dissolution\": 5\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Goes back to moderation."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/reviews",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Add favorite",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/me/favorites",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is one of [200, 201]\", () => pm.expect([200, 201]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My favorites",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/favorites",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Product page (with is_favorite)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"is_favorite is true\", () => pm.expect(pm.response.json().data.is_favorite).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{accessToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "15. Admin - reviews",
       "item": [
         {
           "name": "Moderation queue",
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/v1/admin/reviews?status=pending",
+            "header": [],
             "description": "status: pending, approved, rejected, all. Admin, manager or support."
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Approve review",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/v1/admin/reviews/{{reviewId}}/approve"
-          }
+            "url": "{{baseUrl}}/api/v1/admin/reviews/{{reviewId}}/approve",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mark review helpful",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}/helpful",
+            "header": [],
+            "description": "Any signed-in account except the author; here the admin votes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove helpful vote",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}/helpful",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Reject review",
           "request": {
             "method": "POST",
-            "url": "{{baseUrl}}/api/v1/admin/reviews/{{reviewId}}/reject"
-          }
+            "url": "{{baseUrl}}/api/v1/admin/reviews/{{reviewId}}/reject",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
         }
-      ]
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "16. Clean up (run last)",
+      "item": [
+        {
+          "name": "Remove favorite",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/me/favorites/{{productId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete my review",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete image",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/media/{{mediaId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive product",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/archive",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete (archive) product",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}",
+            "header": [],
+            "description": "Products are never deleted; this archives (hides) it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove product from categories",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_ids\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete variant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/variants/{{variantId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete option value",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/option-values/{{optionValueId}}",
+            "header": [],
+            "description": "409 while a variant still uses it."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete tag",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/tags/{{tagId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete brand",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/brands/{{brandId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete category",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}",
+            "header": [],
+            "description": "409 while it has sub-categories or products."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/auth/logout",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:18080"
+    },
+    {
+      "key": "email",
+      "value": "tester@example.test"
+    },
+    {
+      "key": "username",
+      "value": "vyta_tester"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "description": "Set locally; at least 15 characters."
+    },
+    {
+      "key": "emiratesId",
+      "value": "784-0000-0000000-0",
+      "description": "Fake, format-valid test value (784 + 12 digits). Use a real one only for real accounts."
+    },
+    {
+      "key": "provider",
+      "value": "google",
+      "description": "Set to google or apple."
+    },
+    {
+      "key": "idToken",
+      "value": "",
+      "description": "ID token issued by the provider using the nonce from the matching challenge request."
+    },
+    {
+      "key": "adminLogin",
+      "value": "",
+      "description": "Username or email of an admin or manager account."
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "description": "Password of that account. Do not share an exported collection that contains it."
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "description": "Saved by Register / Password login."
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "description": "Saved by Sign in as admin."
+    },
+    {
+      "key": "accountId",
+      "value": "",
+      "description": "Saved by Register / Password login."
+    },
+    {
+      "key": "categoryPath",
+      "value": "protein/whey-protein",
+      "description": "A category path for the public category routes."
+    },
+    {
+      "key": "categoryId",
+      "value": "",
+      "description": "Saved by Create category."
+    },
+    {
+      "key": "brandId",
+      "value": "",
+      "description": "Saved by Create brand."
+    },
+    {
+      "key": "tagId",
+      "value": "",
+      "description": "Saved by Create tag."
+    },
+    {
+      "key": "optionTypeId",
+      "value": "",
+      "description": "Saved by List option types (the flavor type)."
+    },
+    {
+      "key": "optionValueId",
+      "value": "",
+      "description": "Saved by Create option value."
+    },
+    {
+      "key": "productId",
+      "value": "",
+      "description": "Saved by Create product."
+    },
+    {
+      "key": "productSlug",
+      "value": "",
+      "description": "Saved by Create / Update product."
+    },
+    {
+      "key": "relatedProductId",
+      "value": "",
+      "description": "Saved by Create a second product."
+    },
+    {
+      "key": "variantId",
+      "value": "",
+      "description": "Saved by Create variant."
+    },
+    {
+      "key": "uploadUrl",
+      "value": "",
+      "description": "Saved by Get upload URL."
+    },
+    {
+      "key": "objectKey",
+      "value": "",
+      "description": "Saved by Get upload URL."
+    },
+    {
+      "key": "mediaId",
+      "value": "",
+      "description": "Saved by Attach image."
+    },
+    {
+      "key": "reviewId",
+      "value": "",
+      "description": "Saved by Write a review."
     }
   ]
 }
