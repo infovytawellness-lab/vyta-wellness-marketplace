@@ -10,11 +10,14 @@ import (
 	"crypto/subtle"
 	"encoding/base64"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+
+	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/httpx"
 )
 
 const (
@@ -29,6 +32,7 @@ var (
 	errProviderDisabled  = errors.New("provider not configured")
 	errIDStorageDisabled = errors.New("Emirates ID storage not configured")
 	errBusy              = errors.New("authentication busy")
+	errForbidden         = errors.New("not allowed")
 )
 
 type validationError map[string]string
@@ -86,6 +90,9 @@ func validToken(raw string) bool {
 }
 
 func (s *Service) session(ctx context.Context, a Account) (Session, error) {
+	if a.Blocked {
+		return Session{}, errUnauthorized
+	}
 	result := Session{AccessToken: randomToken(), TokenType: "Bearer", ExpiresAt: time.Now().UTC().Add(sessionTTL).Truncate(time.Microsecond), User: a}
 	return result, s.repo.addSession(ctx, a.ID, tokenHash(result.AccessToken), result.ExpiresAt)
 }
@@ -95,6 +102,38 @@ func (s *Service) authenticate(ctx context.Context, token string) (Account, erro
 		return Account{}, errUnauthorized
 	}
 	return s.repo.bySession(ctx, tokenHash(token))
+}
+
+// Authenticate resolves a bearer token for other modules' route guards. It returns
+// httpx.ErrUnauthorized for a malformed, unknown or expired token or a blocked account.
+func (s *Service) Authenticate(ctx context.Context, token string) (httpx.Principal, error) {
+	a, err := s.authenticate(ctx, token)
+	if errors.Is(err, errUnauthorized) {
+		return httpx.Principal{}, httpx.ErrUnauthorized
+	}
+	if err != nil {
+		return httpx.Principal{}, err
+	}
+	return httpx.Principal{AccountID: a.ID, Role: a.Role}, nil
+}
+
+// setRole changes another account's role. Only admins may do it, and not on their own
+// account, so the last admin cannot lock everyone out by accident.
+func (s *Service) setRole(ctx context.Context, actor Account, id, role string) (Account, error) {
+	if actor.Role != httpx.RoleAdmin {
+		return Account{}, errForbidden
+	}
+	if _, err := uuid.Parse(id); err != nil {
+		return Account{}, errNotFound
+	}
+	role = strings.ToLower(strings.TrimSpace(role))
+	if !slices.Contains(httpx.Roles, role) {
+		return Account{}, validationError{"role": "must be one of customer, support, manager, admin"}
+	}
+	if strings.EqualFold(id, actor.ID) {
+		return Account{}, validationError{"id": "you cannot change your own role"}
+	}
+	return s.repo.setRole(ctx, id, role)
 }
 
 func (s *Service) derive(password string, salt []byte) ([]byte, error) {

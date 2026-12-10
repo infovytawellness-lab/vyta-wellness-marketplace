@@ -2,7 +2,6 @@ package auth
 
 import (
 	"bytes"
-	"context"
 	"crypto"
 	"crypto/rand"
 	"crypto/rsa"
@@ -11,8 +10,6 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"strings"
 	"testing"
 	"time"
 
@@ -20,7 +17,7 @@ import (
 	"github.com/go-jose/go-jose/v4"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/platform/database"
+	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/platform/database/dbtest"
 )
 
 func testSigner(t *testing.T, issuer string) (tokenVerifier, func(map[string]any) string) {
@@ -84,40 +81,7 @@ func TestProviderClaims(t *testing.T) {
 
 func testDatabase(t *testing.T) *pgxpool.Pool {
 	t.Helper()
-	url := os.Getenv("AUTH_TEST_DATABASE_URL")
-	if url == "" {
-		t.Skip("set AUTH_TEST_DATABASE_URL to run the PostgreSQL-backed auth tests")
-	}
-	base, err := pgxpool.New(t.Context(), url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(base.Close)
-	schema := "auth_test_" + strings.ToLower(strings.NewReplacer("-", "a", "_", "b").Replace(randomToken()))
-	if _, err := base.Exec(t.Context(), `CREATE SCHEMA `+schema); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		if _, err := base.Exec(ctx, `DROP SCHEMA `+schema+` CASCADE`); err != nil {
-			t.Error(err)
-		}
-	})
-	cfg, err := pgxpool.ParseConfig(url)
-	if err != nil {
-		t.Fatal(err)
-	}
-	cfg.ConnConfig.RuntimeParams["search_path"] = schema
-	db, err := pgxpool.NewWithConfig(t.Context(), cfg)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(db.Close)
-	if _, err := database.Migrate(t.Context(), db); err != nil {
-		t.Fatal(err)
-	}
-	return db
+	return dbtest.New(t)
 }
 
 func TestAccountFlows(t *testing.T) {

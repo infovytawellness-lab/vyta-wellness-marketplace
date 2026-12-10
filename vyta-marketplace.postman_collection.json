@@ -1,41 +1,210 @@
 {
   "info": {
     "name": "Vyta Wellness Marketplace API",
-    "description": "All 15 API routes. Start with Health > Liveness. The deployed API is reachable through the SSH tunnel documented in endpoints.txt. Set accessToken in your local Postman variables from a successful registration or login. Use a disposable database when running the full collection: some requests create or modify records, and Logout revokes its token. Google and Apple routes require the relevant client ID on the server.",
+    "description": "All 61 API routes. Start with Health > Liveness. The deployed API is reachable through the SSH tunnel documented in endpoints.txt. Set accessToken in your local Postman variables from a successful registration or login. Use a disposable database when running the full collection: some requests create or modify records, and Logout revokes its token. Google and Apple routes require the relevant client ID on the server.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://127.0.0.1:18080" },
-    { "key": "productId", "value": "", "description": "Copy data.id from Create product or use an existing product UUID." },
-    { "key": "accessToken", "value": "", "description": "Local bearer token from registration or login." },
-    { "key": "email", "value": "tester@example.test" },
-    { "key": "username", "value": "vyta_tester" },
-    { "key": "password", "value": "", "description": "Set locally; at least 15 characters." },
-    { "key": "emiratesId", "value": "", "description": "Set locally for registration. Use a synthetic format-valid value for testing." },
-    { "key": "provider", "value": "google", "description": "Set to google or apple." },
-    { "key": "idToken", "value": "", "description": "ID token issued by the provider using the nonce from the matching challenge request." }
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:18080"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "description": "Local bearer token from registration or login."
+    },
+    {
+      "key": "email",
+      "value": "tester@example.test"
+    },
+    {
+      "key": "username",
+      "value": "vyta_tester"
+    },
+    {
+      "key": "password",
+      "value": "",
+      "description": "Set locally; at least 15 characters."
+    },
+    {
+      "key": "emiratesId",
+      "value": "",
+      "description": "Set locally for registration. Use a synthetic format-valid value for testing."
+    },
+    {
+      "key": "provider",
+      "value": "google",
+      "description": "Set to google or apple."
+    },
+    {
+      "key": "idToken",
+      "value": "",
+      "description": "ID token issued by the provider using the nonce from the matching challenge request."
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "description": "Bearer token of an admin or manager account (set role with SQL on the server for the first admin)."
+    },
+    {
+      "key": "productId",
+      "value": "",
+      "description": "Copy data.id from Create product."
+    },
+    {
+      "key": "productSlug",
+      "value": "",
+      "description": "A product slug or id."
+    },
+    {
+      "key": "variantId",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "categoryPath",
+      "value": "protein/whey-protein",
+      "description": "For example protein/whey-protein."
+    },
+    {
+      "key": "brandId",
+      "value": ""
+    },
+    {
+      "key": "tagId",
+      "value": ""
+    },
+    {
+      "key": "optionTypeId",
+      "value": ""
+    },
+    {
+      "key": "optionValueId",
+      "value": ""
+    },
+    {
+      "key": "objectKey",
+      "value": "",
+      "description": "From Get upload URL, or an existing file in the bucket."
+    },
+    {
+      "key": "mediaId",
+      "value": ""
+    },
+    {
+      "key": "accountId",
+      "value": "",
+      "description": "Account to change the role of."
+    }
   ],
   "item": [
     {
       "name": "Health",
       "item": [
-        { "name": "Liveness", "request": { "method": "GET", "url": "{{baseUrl}}/healthz" } },
-        { "name": "Readiness", "request": { "method": "GET", "url": "{{baseUrl}}/readyz" } }
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/healthz"
+          }
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/readyz"
+          }
+        }
       ]
     },
     {
-      "name": "Catalog",
+      "name": "Store and categories",
       "item": [
-        { "name": "List products", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/products?limit=20&offset=0" } },
-        { "name": "Get product by UUID", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/products/{{productId}}" } },
         {
-          "name": "Create product",
+          "name": "Store config",
           "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/v1/products",
-            "description": "Creates a catalog record. Copy data.id from the response into productId to fetch the new product.",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"sku\": \"POSTMAN-TEST-001\",\n  \"name\": \"Example Product\",\n  \"description\": \"Sample catalog item\",\n  \"price_cents\": 1299,\n  \"currency\": \"USD\",\n  \"stock\": 12\n}", "options": { "raw": { "language": "json" } } }
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/config"
+          }
+        },
+        {
+          "name": "Category menu tree",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/categories/tree"
+          }
+        },
+        {
+          "name": "Category page",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryPath}}"
+          }
+        },
+        {
+          "name": "Products in category",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/categories/{{categoryPath}}/products?sort=price_asc"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products?limit=20&offset=0&sort=newest",
+            "description": "Parameters: category, q, brand, tags, ingredients, price_min, price_max (cents), on_sale, in_stock, is_new, featured, sort (relevance, newest, price_asc, price_desc, discount, name), limit, offset."
+          }
+        },
+        {
+          "name": "Search products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products?q=whey"
+          }
+        },
+        {
+          "name": "Filter products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products?category=protein&tags=vegan&on_sale=true&in_stock=true&price_max=6000"
+          }
+        },
+        {
+          "name": "Product facets",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/facets?category=protein"
+          }
+        },
+        {
+          "name": "Get product by slug or id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}"
+          }
+        },
+        {
+          "name": "Variant availability",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/variants/{{variantId}}/availability"
+          }
+        },
+        {
+          "name": "Search suggestions",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/search/suggest?q=whe"
           }
         }
       ]
@@ -49,8 +218,21 @@
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/register",
             "description": "Creates an account. To call protected routes, copy access_token from the response into the local accessToken variable.",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"Account\",\n  \"email\": \"{{email}}\",\n  \"address\": \"Dubai, UAE\",\n  \"emirates_id\": \"{{emiratesId}}\",\n  \"phone_number\": \"+971501234567\",\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"Account\",\n  \"email\": \"{{email}}\",\n  \"address\": \"Dubai, UAE\",\n  \"emirates_id\": \"{{emiratesId}}\",\n  \"phone_number\": \"+971501234567\",\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
@@ -59,8 +241,21 @@
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/login",
             "description": "Use your username or email. Copy access_token from the response into the local accessToken variable.",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"login\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"login\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
@@ -77,25 +272,66 @@
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/oauth/{{provider}}",
             "description": "Submit the provider ID token for the sign-in nonce, then copy access_token from the response into the local accessToken variable.",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"id_token\": \"{{idToken}}\"\n}", "options": { "raw": { "language": "json" } } }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_token\": \"{{idToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         }
       ]
     },
     {
       "name": "My account",
-      "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] },
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{accessToken}}",
+            "type": "string"
+          }
+        ]
+      },
       "item": [
-        { "name": "Get current account", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/auth/me" } },
+        {
+          "name": "Get current account",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        },
         {
           "name": "Update profile",
           "request": {
             "method": "PUT",
             "url": "{{baseUrl}}/api/v1/auth/me/profile",
             "description": "If the account does not yet have an Emirates ID on file, add the emirates_id field to the JSON body. Otherwise the example preserves the stored ID.",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"Account\",\n  \"address\": \"Dubai, UAE\",\n  \"phone_number\": \"+971501234567\"\n}", "options": { "raw": { "language": "json" } } }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Test\",\n  \"last_name\": \"Account\",\n  \"address\": \"Dubai, UAE\",\n  \"phone_number\": \"+971501234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
@@ -104,8 +340,21 @@
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/me/credentials",
             "description": "One-time setup for an account created through social sign-in.",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}", "options": { "raw": { "language": "json" } } }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
@@ -122,8 +371,21 @@
             "method": "POST",
             "url": "{{baseUrl}}/api/v1/auth/me/providers/{{provider}}",
             "description": "Use an ID token for the linking nonce, not a sign-in nonce.",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"id_token\": \"{{idToken}}\"\n}", "options": { "raw": { "language": "json" } } }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_token\": \"{{idToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {
@@ -135,6 +397,671 @@
           }
         }
       ]
+    },
+    {
+      "name": "Admin - accounts",
+      "item": [
+        {
+          "name": "Set account role",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/customers/{{accountId}}/role",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"manager\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Admin only. Roles: customer, support, manager, admin. You cannot change your own role."
+          }
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Admin - categories",
+      "item": [
+        {
+          "name": "List categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/categories"
+          }
+        },
+        {
+          "name": "Create category",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Plant Protein Bars\",\n  \"slug\": \"\",\n  \"parent_id\": \"{{categoryId}}\",\n  \"description\": \"\",\n  \"image_url\": \"\",\n  \"sort_order\": 0,\n  \"is_active\": true,\n  \"show_in_menu\": true,\n  \"seo_title\": \"\",\n  \"seo_description\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get category",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}"
+          }
+        },
+        {
+          "name": "Update category",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Protein Bars\",\n  \"slug\": \"protein-bars\",\n  \"parent_id\": null,\n  \"sort_order\": 1,\n  \"is_active\": true,\n  \"show_in_menu\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reorder categories",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/categories/reorder",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"id\": \"{{categoryId}}\",\n      \"sort_order\": 0\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete category",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/categories/{{categoryId}}",
+            "description": "Fails with 409 while the category has sub-categories or products."
+          }
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Admin - products",
+      "item": [
+        {
+          "name": "List products (all statuses)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/products?status=draft"
+          }
+        },
+        {
+          "name": "Create product",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/products",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Supreme Whey Protein 907g\",\n  \"slug\": \"\",\n  \"short_description\": \"24 g protein per serving\",\n  \"description\": \"\",\n  \"brand_id\": \"{{brandId}}\",\n  \"is_featured\": false,\n  \"ingredients_text\": \"Whey protein concentrate (milk), cocoa\",\n  \"allergen_warning\": \"May contain traces of soya, egg and gluten.\",\n  \"usage_instructions\": \"Mix 3 scoops (30 g) with 300 ml of water.\",\n  \"recommended_daily_portion\": \"Up to 4 servings a day.\",\n  \"warnings\": \"Do not exceed the recommended daily portion.\",\n  \"legal_notice\": \"Food supplement. With sweeteners.\",\n  \"seo_title\": \"\",\n  \"seo_description\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Creates a draft. Copy data.id into productId."
+          }
+        },
+        {
+          "name": "Get product",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Update product",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Supreme Whey Protein 907g\",\n  \"slug\": \"\",\n  \"short_description\": \"24 g protein per serving\",\n  \"description\": \"\",\n  \"brand_id\": \"{{brandId}}\",\n  \"is_featured\": false,\n  \"ingredients_text\": \"Whey protein concentrate (milk), cocoa\",\n  \"allergen_warning\": \"May contain traces of soya, egg and gluten.\",\n  \"usage_instructions\": \"Mix 3 scoops (30 g) with 300 ml of water.\",\n  \"recommended_daily_portion\": \"Up to 4 servings a day.\",\n  \"warnings\": \"Do not exceed the recommended daily portion.\",\n  \"legal_notice\": \"Food supplement. With sweeteners.\",\n  \"seo_title\": \"\",\n  \"seo_description\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set categories",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category_ids\": [\n    \"{{categoryId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set tags",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/tags",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tag_ids\": [\n    \"{{tagId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Publish product",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/publish",
+            "description": "Needs an active variant with a price above zero and at least one category."
+          }
+        },
+        {
+          "name": "Archive product",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/archive"
+          }
+        },
+        {
+          "name": "Delete (archive) product",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}"
+          }
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Admin - variants",
+      "item": [
+        {
+          "name": "List variants",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/variants"
+          }
+        },
+        {
+          "name": "Create variant",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/variants",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"SW-907-BANOFFEE\",\n  \"barcode\": \"\",\n  \"price_cents\": 5285,\n  \"compare_at_price_cents\": null,\n  \"stock\": 50,\n  \"net_weight_g\": 907,\n  \"serving_size_text\": \"3 scoops (30 g)\",\n  \"serving_size_g\": 30,\n  \"servings_per_container\": 30,\n  \"reward_points\": 285,\n  \"is_default\": true,\n  \"is_active\": true,\n  \"sort_order\": 0,\n  \"option_value_ids\": [\n    \"{{optionValueId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Copy data.id into variantId."
+          }
+        },
+        {
+          "name": "Update variant",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/variants/{{variantId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"SW-907-BANOFFEE\",\n  \"barcode\": \"\",\n  \"price_cents\": 5285,\n  \"compare_at_price_cents\": null,\n  \"stock\": 50,\n  \"net_weight_g\": 907,\n  \"serving_size_text\": \"3 scoops (30 g)\",\n  \"serving_size_g\": 30,\n  \"servings_per_container\": 30,\n  \"reward_points\": 285,\n  \"is_default\": true,\n  \"is_active\": true,\n  \"sort_order\": 0,\n  \"option_value_ids\": [\n    \"{{optionValueId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete variant",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/variants/{{variantId}}"
+          }
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Admin - brands, tags, options",
+      "item": [
+        {
+          "name": "List brands",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/brands"
+          }
+        },
+        {
+          "name": "Create brand",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/brands",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vyta Labs\",\n  \"slug\": \"\",\n  \"logo_url\": \"\",\n  \"is_active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update brand",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/brands/{{brandId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vyta Labs\",\n  \"slug\": \"vyta-labs\",\n  \"logo_url\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete brand",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/brands/{{brandId}}"
+          }
+        },
+        {
+          "name": "List tags",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/tags?type=dietary"
+          }
+        },
+        {
+          "name": "Create tag",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/tags",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vegan\",\n  \"slug\": \"\",\n  \"type\": \"dietary\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Types: dietary, concept, certification, ingredient, opportunity."
+          }
+        },
+        {
+          "name": "Update tag",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/tags/{{tagId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vegan\",\n  \"slug\": \"vegan\",\n  \"type\": \"dietary\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete tag",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/tags/{{tagId}}"
+          }
+        },
+        {
+          "name": "List option types",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/option-types",
+            "description": "size and flavor exist from the start. Copy an id into optionTypeId."
+          }
+        },
+        {
+          "name": "Create option type",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/option-types",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"color\",\n  \"name\": \"Color\",\n  \"sort_order\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List option values",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/option-types/{{optionTypeId}}/values"
+          }
+        },
+        {
+          "name": "Create option value",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/option-types/{{optionTypeId}}/values",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"Banoffee Pie\",\n  \"image_url\": \"\",\n  \"sort_order\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update option value",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/option-values/{{optionValueId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"Banoffee Pie\",\n  \"image_url\": \"\",\n  \"sort_order\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete option value",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/option-values/{{optionValueId}}"
+          }
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Admin - product images",
+      "item": [
+        {
+          "name": "Get upload URL",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/media/upload-url",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content_type\": \"image/png\",\n  \"size_bytes\": 204800\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "PUT the file to data.upload_url with data.headers, then attach data.object_key to a product."
+          }
+        },
+        {
+          "name": "Attach image to product",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/media",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"object_key\": \"{{objectKey}}\",\n  \"alt_text\": \"Supreme Whey Protein 907g\",\n  \"variant_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "The object must already be in the bucket (uploaded, or one of the existing images)."
+          }
+        },
+        {
+          "name": "Reorder images",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/media/order",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_ids\": [\n    \"{{mediaId}}\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete image",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/media/{{mediaId}}"
+          }
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      }
     }
   ]
 }

@@ -5,7 +5,9 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -23,7 +25,28 @@ type Config struct {
 	GoogleClientID     string
 	AppleClientID      string
 	EmiratesIDKey      []byte
+	StoreCurrency      string
+	Storage            StorageConfig
 }
+
+// StorageConfig points at the S3-compatible bucket (Cloudflare R2) that holds product images.
+type StorageConfig struct {
+	Endpoint        string
+	Region          string
+	Bucket          string
+	AccessKeyID     string
+	SecretAccessKey string
+	// PublicBaseURL is the public address of the bucket (R2 custom domain or r2.dev URL),
+	// used to build image URLs. Without it images cannot be attached to products.
+	PublicBaseURL string
+}
+
+// Enabled reports whether enough settings are present to talk to the bucket.
+func (s StorageConfig) Enabled() bool {
+	return s.Endpoint != "" && s.Bucket != "" && s.AccessKeyID != "" && s.SecretAccessKey != ""
+}
+
+var currencyPattern = regexp.MustCompile(`^[A-Z]{3}$`)
 
 // IsProduction reports whether the service runs in production mode.
 func (c Config) IsProduction() bool { return c.Env == "production" }
@@ -59,10 +82,30 @@ func Load() (Config, error) {
 		GoogleClientID:     strings.TrimSpace(os.Getenv("AUTH_GOOGLE_CLIENT_ID")),
 		AppleClientID:      strings.TrimSpace(os.Getenv("AUTH_APPLE_CLIENT_ID")),
 		EmiratesIDKey:      emiratesIDKey,
+		StoreCurrency:      strings.ToUpper(strings.TrimSpace(getEnv("STORE_CURRENCY", "AED"))),
+		Storage: StorageConfig{
+			Endpoint:        strings.TrimRight(strings.TrimSpace(os.Getenv("STORAGE_ENDPOINT")), "/"),
+			Region:          strings.TrimSpace(getEnv("STORAGE_REGION", "auto")),
+			Bucket:          strings.TrimSpace(os.Getenv("STORAGE_BUCKET")),
+			AccessKeyID:     strings.TrimSpace(os.Getenv("STORAGE_ACCESS_KEY_ID")),
+			SecretAccessKey: strings.TrimSpace(os.Getenv("STORAGE_SECRET_ACCESS_KEY")),
+			PublicBaseURL:   strings.TrimRight(strings.TrimSpace(os.Getenv("STORAGE_PUBLIC_BASE_URL")), "/"),
+		},
 	}
 
 	if cfg.DatabaseURL == "" {
 		return Config{}, errors.New("DATABASE_URL is required")
+	}
+	if !currencyPattern.MatchString(cfg.StoreCurrency) {
+		return Config{}, errors.New("STORE_CURRENCY must be a 3-letter ISO 4217 code, e.g. AED")
+	}
+	for name, raw := range map[string]string{"STORAGE_ENDPOINT": cfg.Storage.Endpoint, "STORAGE_PUBLIC_BASE_URL": cfg.Storage.PublicBaseURL} {
+		if raw == "" {
+			continue
+		}
+		if u, err := url.Parse(raw); err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+			return Config{}, fmt.Errorf("%s must be an http(s) URL", name)
+		}
 	}
 	return cfg, nil
 }

@@ -18,6 +18,8 @@ type Account struct {
 	PhoneNumber      string  `json:"phone_number"`
 	EmiratesIDOnFile bool    `json:"emirates_id_on_file"`
 	ProfileComplete  bool    `json:"profile_complete"`
+	Role             string  `json:"role"`
+	Blocked          bool    `json:"-"`
 }
 
 type ProfileInput struct {

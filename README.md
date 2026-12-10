@@ -37,21 +37,27 @@ All responses are JSON. Errors use one shape:
 { "error": { "code": "validation_failed", "message": "...", "fields": { "sku": "is required" } } }
 ```
 
-| Method | Path                     | Description                                   |
-|--------|--------------------------|-----------------------------------------------|
-| GET    | `/healthz`               | Liveness check (process is up)                |
-| GET    | `/readyz`                | Readiness check (database reachable)          |
-| GET    | `/api/v1/products`       | List active products (`?limit=20&offset=0`, max limit 100) |
-| GET    | `/api/v1/products/{id}`  | Get one product by UUID                       |
-| POST   | `/api/v1/products`       | Create a product                              |
+| Method | Path                               | Description                                        |
+|--------|------------------------------------|----------------------------------------------------|
+| GET    | `/healthz`                         | Liveness check (process is up)                     |
+| GET    | `/readyz`                          | Readiness check (database reachable)               |
+| GET    | `/api/v1/config`                   | Store currency and languages                       |
+| GET    | `/api/v1/categories/tree`          | Category menu                                      |
+| GET    | `/api/v1/categories/{path}`        | Category page; add `/products` for its products    |
+| GET    | `/api/v1/products`                 | Product cards with filters, search and sorting     |
+| GET    | `/api/v1/products/facets`          | Filter options with counts                         |
+| GET    | `/api/v1/products/{slug-or-id}`    | Product page with sizes, flavors and variants      |
+| GET    | `/api/v1/search/suggest?q=`        | Autocomplete                                       |
+| *      | `/api/v1/admin/...`                | Catalog management (admin or manager token)        |
 
-Create a product:
+The full list, with request bodies, is in [`endpoints.txt`](endpoints.txt) and the Postman
+collection. Admin routes need an account whose `role` is `admin` or `manager`; make the first admin
+with SQL: `UPDATE accounts SET role = 'admin' WHERE email = '...';`
 
-```bash
-curl -X POST localhost:8080/api/v1/products \
-  -H 'Content-Type: application/json' \
-  -d '{"sku":"VIT-C-500","name":"Vitamin C 500mg","description":"Immune support","price_cents":1299,"currency":"USD","stock":50}'
-```
+A product has one or more **variants** (for example 907 g / Banoffee Pie), each with its own SKU,
+price, old price (`compare_at_price_cents`), stock and reward points. New products start as drafts;
+publishing needs a priced active variant and a category. Product images live in Cloudflare R2: the
+admin app asks for a pre-signed upload URL, uploads the file directly, then attaches its key.
 
 Prices are stored as integer minor units (`price_cents`) to avoid floating-point rounding errors.
 
@@ -119,11 +125,15 @@ Serve auth over HTTPS, keep bearer tokens out of logs and URLs, and rate-limit p
 your reverse proxy. Schedule database cleanup of rows in `account_sessions` and `account_oauth_challenges`
 where `expires_at <= now()`; the API rejects expired rows even before cleanup runs.
 
-Run auth integration tests against a PostgreSQL test database whose user can create schemas:
+Run the database-backed tests (auth, catalog, categories, migrations, full API routes) against a
+PostgreSQL test database whose user can create schemas:
 
 ```bash
-AUTH_TEST_DATABASE_URL='postgres://USER:PASSWORD@localhost:5433/DB?sslmode=disable' go test ./internal/auth
+TEST_DATABASE_URL='postgres://USER:PASSWORD@localhost:5433/vyta_test?sslmode=disable' go test ./...
 ```
+
+Without `TEST_DATABASE_URL` (or the older `AUTH_TEST_DATABASE_URL`) those tests are skipped.
+To also check the real R2 bucket: `STORAGE_LIVE_TEST=1` with the `STORAGE_*` variables loaded.
 
 These tests apply the real migrations in an isolated schema and use locally signed Google/Apple test
 tokens. A live provider smoke test requires your registered clients and frontend.
@@ -137,10 +147,14 @@ internal/
   server/                    # route registration + middleware chain
   httpx/                     # JSON helpers, request decoding, middleware (request ID, logging, recover, CORS)
   health/                    # /healthz and /readyz
-  catalog/                   # products domain: model, validation, service, repository, HTTP handler
-  auth/                      # accounts, password and provider sign-in, profile and sessions
+  catalog/                   # products, variants, brands, tags, options, product images
+  category/                  # category tree (menu) and admin management
+  media/                     # pre-signed image upload URLs
+  site/                      # public store configuration
+  auth/                      # accounts, roles, password and provider sign-in, profile and sessions
   platform/
-    database/                # pgx pool + embedded migrations (migrations/*.sql)
+    database/                # pgx pool + embedded migrations (migrations/*.sql); dbtest/ for tests
+    storage/                 # Cloudflare R2 (S3-compatible) client
     logger/                  # slog setup (text in dev, JSON in production)
 ```
 
@@ -152,7 +166,7 @@ and register its handler in `internal/server/server.go`.
 
 Migrations live in `internal/platform/database/migrations/` and are embedded into the binary.
 With `AUTO_MIGRATE=true` (the default), they run on startup. Add a new file with the next number,
-e.g. `00002_create_users.sql`, using `-- +goose Up` / `-- +goose Down` sections.
+e.g. `00008_nutrition.sql`, using `-- +goose Up` / `-- +goose Down` sections.
 
 ## Configuration
 
@@ -168,12 +182,18 @@ e.g. `00002_create_users.sql`, using `-- +goose Up` / `-- +goose Down` sections.
 | `AUTH_EMIRATES_ID_KEY`  | —                       | Base64-encoded 32-byte key; required to save an Emirates ID |
 | `AUTH_GOOGLE_CLIENT_ID` | —                      | Expected Google ID-token audience |
 | `AUTH_APPLE_CLIENT_ID` | —                       | Expected Apple ID-token audience |
+| `STORE_CURRENCY`       | `AED`                   | Currency of new product variants |
+| `STORAGE_ENDPOINT`     | —                       | R2 S3 endpoint, `https://<account-id>.r2.cloudflarestorage.com` |
+| `STORAGE_REGION`       | `auto`                  | Region for request signing |
+| `STORAGE_BUCKET`       | —                       | Bucket holding product images |
+| `STORAGE_ACCESS_KEY_ID` / `STORAGE_SECRET_ACCESS_KEY` | — | R2 API token keys (read & write for uploads) |
+| `STORAGE_PUBLIC_BASE_URL` | —                    | Public URL of the bucket; needed to attach images |
 
 ## Roadmap
 
 - [x] Service skeleton, health checks, Postgres, migrations, Docker
-- [x] Catalog: list / get / create products
-- [ ] Catalog: update / delete, categories, images, search
+- [x] Catalog: products with variants, brands, tags, options, categories, images, filters, search
+- [x] Admin roles and protected admin routes
 - [x] Accounts: password, Google and Apple authentication, profile completion and provider linking
 - [ ] Cart
 - [ ] Orders & checkout / payments

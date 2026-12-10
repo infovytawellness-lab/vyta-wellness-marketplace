@@ -13,6 +13,7 @@ import (
 var (
 	errConflict     = errors.New("account conflict")
 	errUnauthorized = errors.New("unauthorized")
+	errNotFound     = errors.New("account not found")
 )
 
 type Repository struct{ db *pgxpool.Pool }
@@ -20,10 +21,10 @@ type Repository struct{ db *pgxpool.Pool }
 func NewRepository(db *pgxpool.Pool) *Repository { return &Repository{db: db} }
 
 const accountColumns = `a.id::text, a.email, a.username, a.first_name, a.last_name,
-	a.address, a.phone_number, a.emirates_id_ciphertext IS NOT NULL`
+	a.address, a.phone_number, a.emirates_id_ciphertext IS NOT NULL, a.role, a.is_blocked`
 
 func (a *Account) scanTargets() []any {
-	return []any{&a.ID, &a.Email, &a.Username, &a.FirstName, &a.LastName, &a.Address, &a.PhoneNumber, &a.EmiratesIDOnFile}
+	return []any{&a.ID, &a.Email, &a.Username, &a.FirstName, &a.LastName, &a.Address, &a.PhoneNumber, &a.EmiratesIDOnFile, &a.Role, &a.Blocked}
 }
 
 func (a *Account) setProfileStatus() {
@@ -65,12 +66,13 @@ func (r *Repository) byLogin(ctx context.Context, login string) (Account, []byte
 
 func (r *Repository) updateProfile(ctx context.Context, id string, in ProfileInput, eid []byte) (Account, error) {
 	return scanAccount(r.db.QueryRow(ctx, `UPDATE accounts AS a
-		SET first_name=$2, last_name=$3, address=$4, phone_number=$5, emirates_id_ciphertext=COALESCE($6, a.emirates_id_ciphertext)
+		SET first_name=$2, last_name=$3, address=$4, phone_number=$5, emirates_id_ciphertext=COALESCE($6, a.emirates_id_ciphertext),
+			updated_at=now()
 		WHERE id=$1 RETURNING `+accountColumns, id, in.FirstName, in.LastName, in.Address, in.PhoneNumber, eid))
 }
 
 func (r *Repository) addCredentials(ctx context.Context, id, username string, password []byte) (Account, error) {
-	a, err := scanAccount(r.db.QueryRow(ctx, `UPDATE accounts AS a SET username=$2, password_hash=$3
+	a, err := scanAccount(r.db.QueryRow(ctx, `UPDATE accounts AS a SET username=$2, password_hash=$3, updated_at=now()
 		WHERE id=$1 AND a.password_hash IS NULL RETURNING `+accountColumns, id, username, password))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return a, errConflict
@@ -86,9 +88,18 @@ func (r *Repository) addSession(ctx context.Context, id string, hash []byte, exp
 func (r *Repository) bySession(ctx context.Context, hash []byte) (Account, error) {
 	a, err := scanAccount(r.db.QueryRow(ctx, `SELECT `+accountColumns+`
 		FROM account_sessions s JOIN accounts a ON a.id = s.account_id
-		WHERE s.token_hash = $1 AND s.expires_at > now()`, hash))
+		WHERE s.token_hash = $1 AND s.expires_at > now() AND NOT a.is_blocked`, hash))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return a, errUnauthorized
+	}
+	return a, err
+}
+
+func (r *Repository) setRole(ctx context.Context, id, role string) (Account, error) {
+	a, err := scanAccount(r.db.QueryRow(ctx, `UPDATE accounts AS a SET role=$2, updated_at=now()
+		WHERE id=$1 RETURNING `+accountColumns, id, role))
+	if errors.Is(err, pgx.ErrNoRows) {
+		return a, errNotFound
 	}
 	return a, err
 }

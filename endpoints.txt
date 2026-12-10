@@ -18,14 +18,122 @@ Health
 GET    /healthz   API liveness
 GET    /readyz    Database readiness
 
-Catalog
--------
-GET    /api/v1/products        List active products (limit and offset; max limit 100)
-GET    /api/v1/products/{id}   Fetch one product by UUID
-POST   /api/v1/products        Create a product (currently requires no API token)
+Roles
+-----
+Accounts have a role: customer (default), support, manager or admin.
+ADMIN in the tables below means the token must belong to an admin or manager
+account, except "set role", which needs an admin. 401 = missing or bad token,
+403 = role not allowed. Make the first admin on the server with SQL:
 
-Product creation JSON: sku, name, description, price_cents, currency, stock.
-price_cents is an integer amount in minor currency units.
+  UPDATE accounts SET role = 'admin' WHERE email = '<admin email>';
+
+Store
+-----
+GET    /api/v1/config                     Public  currency (AED), languages, default country
+
+Categories
+----------
+Category paths join slugs from the top, e.g. protein/whey-protein or
+build-muscle/creatine (the same slug can sit under different parents).
+METHOD PATH                                          AUTH    REQUEST / RESULT
+GET    /api/v1/categories/tree                       Public  Whole menu: active categories with children
+GET    /api/v1/categories/{path}                     Public  Category, breadcrumbs, children
+GET    /api/v1/categories/{path}/products            Public  Products in the category and its sub-categories
+                                                             (same query parameters as GET /products)
+GET    /api/v1/admin/categories                      ADMIN   Flat list of every category
+POST   /api/v1/admin/categories                      ADMIN   name, slug?, parent_id?, description, image_url,
+                                                             sort_order, is_active?, show_in_menu?,
+                                                             seo_title, seo_description -> 201
+GET    /api/v1/admin/categories/{id}                 ADMIN   One category
+PUT    /api/v1/admin/categories/{id}                 ADMIN   Same body as create; moving a category moves
+                                                             its sub-categories
+DELETE /api/v1/admin/categories/{id}                 ADMIN   204; 409 while it has sub-categories or products
+PUT    /api/v1/admin/categories/reorder              ADMIN   {"items":[{"id","sort_order"}]} -> 204
+
+Products (public)
+-----------------
+GET    /api/v1/products                              Public  Product cards, see parameters below
+GET    /api/v1/products/facets                       Public  Filter options with counts (brands, tags by type,
+                                                             price range, on sale, in stock)
+GET    /api/v1/products/{slug-or-id}                 Public  Product page: brand, categories, tags, media,
+                                                             options (sizes, flavors), variants
+GET    /api/v1/variants/{id}/availability            Public  in_stock, low_stock
+GET    /api/v1/search/suggest?q=                     Public  Up to 5 products and 3 categories (q >= 2 chars)
+
+List parameters: category (path, includes sub-categories), q (search in name,
+brand, tags, ingredients), brand (slug), tags / ingredients (comma-separated tag
+slugs, product must have all), price_min / price_max (cents), on_sale, in_stock,
+is_new (published in the last 30 days), featured, sort (relevance, newest,
+price_asc, price_desc, discount, name), limit (max 100), offset.
+Card prices come from the default variant (or the cheapest active one).
+discount_percent is computed from compare_at_price_cents (the old price).
+Money is in cents of the store currency (AED). Stock numbers are never public.
+
+Products (admin)
+----------------
+GET    /api/v1/admin/products                        ADMIN   Same parameters as the public list, plus status
+                                                             (draft, active, archived)
+POST   /api/v1/admin/products                        ADMIN   Product fields -> 201 draft product
+GET    /api/v1/admin/products/{id}                   ADMIN   Product page with stock and image keys
+PUT    /api/v1/admin/products/{id}                   ADMIN   Replace product fields
+DELETE /api/v1/admin/products/{id}                   ADMIN   Archive (hide) the product -> 200
+POST   /api/v1/admin/products/{id}/publish           ADMIN   Needs an active variant with a price above zero
+                                                             and a category; 422 lists what is missing
+POST   /api/v1/admin/products/{id}/archive           ADMIN   Archive the product
+PUT    /api/v1/admin/products/{id}/categories        ADMIN   {"category_ids":[...]}
+PUT    /api/v1/admin/products/{id}/tags              ADMIN   {"tag_ids":[...]}
+
+Product fields: name, slug (optional, made from name), short_description,
+description, brand_id, is_featured, ingredients_text, allergen_warning,
+usage_instructions, recommended_daily_portion, warnings, legal_notice,
+seo_title, seo_description.
+
+Variants (sizes and flavors)
+----------------------------
+GET    /api/v1/admin/products/{id}/variants          ADMIN   Every variant with stock
+POST   /api/v1/admin/products/{id}/variants          ADMIN   Variant fields -> 201
+PUT    /api/v1/admin/variants/{id}                   ADMIN   Replace variant fields
+DELETE /api/v1/admin/variants/{id}                   ADMIN   204
+
+Variant fields: sku, barcode, price_cents, compare_at_price_cents (must be
+higher than price_cents), stock, net_weight_g, serving_size_text,
+serving_size_g, servings_per_container, reward_points, is_default, is_active,
+sort_order, option_value_ids (at most one value per option type). The first
+variant becomes the default; a product has one default at most. New variants
+use the store currency.
+
+Brands, tags, options
+---------------------
+GET    /api/v1/admin/brands                          ADMIN   List
+POST   /api/v1/admin/brands                          ADMIN   name, slug?, logo_url, is_active? -> 201
+PUT    /api/v1/admin/brands/{id}                     ADMIN   Replace
+DELETE /api/v1/admin/brands/{id}                     ADMIN   204 (products keep existing without a brand)
+GET    /api/v1/admin/tags?type=                      ADMIN   List
+POST   /api/v1/admin/tags                            ADMIN   name, slug?, type -> 201
+PUT    /api/v1/admin/tags/{id}                       ADMIN   Replace
+DELETE /api/v1/admin/tags/{id}                       ADMIN   204
+GET    /api/v1/admin/option-types                    ADMIN   Option types (size, flavor) with their values
+POST   /api/v1/admin/option-types                    ADMIN   code, name, sort_order -> 201
+GET    /api/v1/admin/option-types/{id}/values        ADMIN   Values of one type
+POST   /api/v1/admin/option-types/{id}/values        ADMIN   value, image_url, sort_order -> 201
+PUT    /api/v1/admin/option-values/{id}              ADMIN   Replace
+DELETE /api/v1/admin/option-values/{id}              ADMIN   204; 409 while a variant uses it
+
+Tag types: dietary, concept, certification, ingredient, opportunity.
+
+Product images (Cloudflare R2)
+------------------------------
+POST   /api/v1/admin/media/upload-url                ADMIN   content_type (image/jpeg, image/png,
+                                                             image/webp), size_bytes (max 5 MB) ->
+                                                             upload_url, method, headers, object_key
+POST   /api/v1/admin/products/{id}/media             ADMIN   object_key, alt_text, variant_id?, sort_order?
+                                                             -> 201 (the file must exist in the bucket)
+PATCH  /api/v1/admin/products/{id}/media/order       ADMIN   {"media_ids":[...]} listing every image once
+DELETE /api/v1/admin/products/{id}/media/{mediaId}   ADMIN   204
+
+Upload flow: ask for an upload URL, PUT the file to upload_url with the given
+headers, then attach object_key to the product. These routes return 503 until
+STORAGE_* settings (and STORAGE_PUBLIC_BASE_URL for attaching) are configured.
 
 Account and sign-in
 -------------------
@@ -40,10 +148,14 @@ POST   /api/v1/auth/oauth/{provider}/challenge       No      Empty body -> 200 w
 POST   /api/v1/auth/oauth/{provider}                 No      id_token -> 200 session
 POST   /api/v1/auth/me/providers/{provider}/challenge Bearer Empty body -> 200 with nonce
 POST   /api/v1/auth/me/providers/{provider}           Bearer id_token -> 204
+PUT    /api/v1/admin/customers/{id}/role             Admin   {"role": customer|support|manager|admin} -> 200
+                                                             (not on your own account)
 
 JSON request bodies use Content-Type: application/json. Bearer routes require
 Authorization: Bearer <access_token>. Sign-in and registration return
 access_token, token_type, expires_at, and user. Sessions expire after 24 hours.
+
+Accounts include "role" in every account response.
 
 Profile fields: first_name, last_name, address, phone_number, emirates_id.
 After an Emirates ID is on file, omit it from subsequent updates to keep it.
@@ -54,4 +166,4 @@ Google and Apple client IDs are not configured on this deployment; their
 endpoints return 503 until the applicable client ID is set.
 
 GET routes also support HEAD. CORS preflight OPTIONS requests are handled by
-middleware for allowed origins. There are no cart, order or payment routes yet.
+middleware for allowed origins. There are no cart, order or payment routes yet (Phase 3).

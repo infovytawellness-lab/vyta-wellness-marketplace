@@ -31,6 +31,7 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST "+prefix+"/oauth/{provider}", noStore(h.socialLogin))
 	mux.HandleFunc("POST "+prefix+"/me/providers/{provider}/challenge", noStore(h.withAccount(h.linkChallenge)))
 	mux.HandleFunc("POST "+prefix+"/me/providers/{provider}", noStore(h.withAccount(h.link)))
+	mux.HandleFunc("PUT /api/v1/admin/customers/{id}/role", noStore(h.withAccount(h.setRole)))
 }
 
 func noStore(next http.HandlerFunc) http.HandlerFunc {
@@ -80,6 +81,10 @@ func (h *Handler) fail(w http.ResponseWriter, r *http.Request, err error) {
 		httpx.Error(w, http.StatusServiceUnavailable, "provider_unavailable", "this sign-in provider is not configured")
 	case errors.Is(err, errIDStorageDisabled):
 		httpx.Error(w, http.StatusServiceUnavailable, "profile_storage_unavailable", "Emirates ID storage is not configured")
+	case errors.Is(err, errForbidden):
+		httpx.Error(w, http.StatusForbidden, "forbidden", "your account is not allowed to do this")
+	case errors.Is(err, errNotFound):
+		httpx.Error(w, http.StatusNotFound, "not_found", "account not found")
 	case errors.Is(err, errBusy):
 		w.Header().Set("Retry-After", "1")
 		httpx.Error(w, http.StatusTooManyRequests, "auth_busy", "try again shortly")
@@ -142,6 +147,20 @@ func (h *Handler) credentials(w http.ResponseWriter, r *http.Request, a Account,
 	var in CredentialsInput
 	if decode(w, r, &in) {
 		result, err := h.service.addCredentials(r.Context(), a, in)
+		h.write(w, r, http.StatusOK, result, err)
+	}
+}
+
+func (h *Handler) setRole(w http.ResponseWriter, r *http.Request, a Account, _ string) {
+	var in struct {
+		Role string `json:"role"`
+	}
+	if a.Role != httpx.RoleAdmin {
+		h.fail(w, r, errForbidden)
+		return
+	}
+	if decode(w, r, &in) {
+		result, err := h.service.setRole(r.Context(), a, r.PathValue("id"), in.Role)
 		h.write(w, r, http.StatusOK, result, err)
 	}
 }
