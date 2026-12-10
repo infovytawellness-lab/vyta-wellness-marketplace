@@ -1,6 +1,7 @@
 package catalog
 
 import (
+	"encoding/json"
 	"net/http"
 
 	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/httpx"
@@ -19,6 +20,12 @@ func (h *Handler) registerAdmin(mux *http.ServeMux) {
 	mux.HandleFunc("POST "+p+"/products/{id}/archive", ed(h.archiveProduct))
 	mux.HandleFunc("PUT "+p+"/products/{id}/categories", ed(h.setCategories))
 	mux.HandleFunc("PUT "+p+"/products/{id}/tags", ed(h.setTags))
+	mux.HandleFunc("PUT "+p+"/products/{id}/highlights", ed(h.setHighlights))
+	mux.HandleFunc("PUT "+p+"/products/{id}/content", ed(h.setContent))
+	mux.HandleFunc("GET "+p+"/products/{id}/nutrition", ed(h.adminNutrition))
+	mux.HandleFunc("PUT "+p+"/products/{id}/nutrition", ed(h.setNutrition))
+	mux.HandleFunc("GET "+p+"/products/{id}/relations", ed(h.adminRelations))
+	mux.HandleFunc("PUT "+p+"/products/{id}/relations", ed(h.setRelations))
 
 	mux.HandleFunc("GET "+p+"/products/{id}/variants", ed(h.listVariants))
 	mux.HandleFunc("POST "+p+"/products/{id}/variants", ed(h.createVariant))
@@ -278,4 +285,56 @@ func (h *Handler) updateOptionValue(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) deleteOptionValue(w http.ResponseWriter, r *http.Request) {
 	h.noContent(w, r, h.svc.DeleteOptionValue(r.Context(), r.PathValue("id")))
+}
+
+// ----- product page content -----
+
+func (h *Handler) setHighlights(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Highlights []Highlight `json:"highlights"`
+	}
+	if !h.decode(w, r, &in) {
+		return
+	}
+	list, err := h.svc.SetHighlights(r.Context(), r.PathValue("id"), in.Highlights)
+	respond(h, w, r, http.StatusOK, list, err)
+}
+
+func (h *Handler) setContent(w http.ResponseWriter, r *http.Request) {
+	var in struct {
+		Content json.RawMessage `json:"content"`
+	}
+	if !h.decode(w, r, &in) {
+		return
+	}
+	content, err := h.svc.SetContent(r.Context(), r.PathValue("id"), in.Content)
+	respond(h, w, r, http.StatusOK, content, err)
+}
+
+func (h *Handler) adminNutrition(w http.ResponseWriter, r *http.Request) {
+	tables, err := h.svc.AdminNutrition(r.Context(), r.PathValue("id"))
+	respond(h, w, r, http.StatusOK, tables, err)
+}
+
+func (h *Handler) setNutrition(w http.ResponseWriter, r *http.Request) {
+	var in NutritionInput
+	if !h.decode(w, r, &in) {
+		return
+	}
+	tables, err := h.svc.SetNutrition(r.Context(), r.PathValue("id"), in)
+	respond(h, w, r, http.StatusOK, tables, err)
+}
+
+func (h *Handler) adminRelations(w http.ResponseWriter, r *http.Request) {
+	list, err := h.svc.AdminRelations(r.Context(), r.PathValue("id"))
+	respond(h, w, r, http.StatusOK, list, err)
+}
+
+func (h *Handler) setRelations(w http.ResponseWriter, r *http.Request) {
+	var in RelationsInput
+	if !h.decode(w, r, &in) {
+		return
+	}
+	list, err := h.svc.SetRelations(r.Context(), r.PathValue("id"), in)
+	respond(h, w, r, http.StatusOK, list, err)
 }

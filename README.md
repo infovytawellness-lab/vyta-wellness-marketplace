@@ -48,6 +48,11 @@ All responses are JSON. Errors use one shape:
 | GET    | `/api/v1/products/facets`          | Filter options with counts                         |
 | GET    | `/api/v1/products/{slug-or-id}`    | Product page with sizes, flavors and variants      |
 | GET    | `/api/v1/search/suggest?q=`        | Autocomplete                                       |
+| GET    | `/api/v1/products/{slug}/nutrition`| Nutrition table for a flavor                       |
+| GET    | `/api/v1/products/{slug}/related`  | Similar / bought-together / upsell products        |
+| GET    | `/api/v1/products/{slug}/reviews`  | Approved reviews; `/summary` for the star breakdown|
+| *      | `/api/v1/reviews/...`, `/api/v1/me/reviews` | Write, edit, delete reviews; helpful votes |
+| *      | `/api/v1/me/favorites`             | Favorite products (heart)                          |
 | *      | `/api/v1/admin/...`                | Catalog management (admin or manager token)        |
 
 The full list, with request bodies, is in [`endpoints.txt`](endpoints.txt) and the Postman
@@ -58,6 +63,12 @@ A product has one or more **variants** (for example 907 g / Banoffee Pie), each 
 price, old price (`compare_at_price_cents`), stock and reward points. New products start as drafts;
 publishing needs a priced active variant and a category. Product images live in Cloudflare R2: the
 admin app asks for a pre-signed upload URL, uploads the file directly, then attaches its key.
+
+Every stock change goes through one function (`inventory.Apply`) that updates the stock and writes a
+row to `stock_movements` in the same transaction; removals take stock from the batch with the
+earliest best-before date first. Reviews are moderated: only approved reviews are public, and the
+rating summary (`product_rating_summary`) is recalculated whenever a review is approved, rejected,
+edited or deleted.
 
 All prices are in **AED** (UAE dirham) only; the currency is fixed in code and the database rejects
 any other. Prices are stored as integer fils (`price_cents`, 1 AED = 100) to avoid floating-point
@@ -152,6 +163,9 @@ internal/
   catalog/                   # products, variants, brands, tags, options, product images
   category/                  # category tree (menu) and admin management
   media/                     # pre-signed image upload URLs
+  inventory/                 # stock ledger, batches (best-before, FEFO), admin stock routes
+  review/                    # reviews, moderation, rating summary, helpful votes
+  wishlist/                  # customer favorites
   site/                      # public store configuration
   auth/                      # accounts, roles, password and provider sign-in, profile and sessions
   platform/
@@ -168,7 +182,7 @@ and register its handler in `internal/server/server.go`.
 
 Migrations live in `internal/platform/database/migrations/` and are embedded into the binary.
 With `AUTO_MIGRATE=true` (the default), they run on startup. Add a new file with the next number,
-e.g. `00008_nutrition.sql`, using `-- +goose Up` / `-- +goose Down` sections.
+e.g. `00015_carts.sql`, using `-- +goose Up` / `-- +goose Down` sections.
 
 ## Configuration
 
@@ -195,6 +209,7 @@ e.g. `00008_nutrition.sql`, using `-- +goose Up` / `-- +goose Down` sections.
 - [x] Service skeleton, health checks, Postgres, migrations, Docker
 - [x] Catalog: products with variants, brands, tags, options, categories, images, filters, search
 - [x] Admin roles and protected admin routes
+- [x] Product page: highlights, details content, nutrition, stock batches, related products, reviews, favorites
 - [x] Accounts: password, Google and Apple authentication, profile completion and provider linking
 - [ ] Cart
 - [ ] Orders & checkout / payments

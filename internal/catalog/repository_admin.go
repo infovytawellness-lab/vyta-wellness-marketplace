@@ -7,6 +7,8 @@ import (
 	"slices"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/inventory"
 )
 
 // translateWrite maps constraint errors from product writes to catalog errors.
@@ -270,28 +272,46 @@ func (r *Repository) writeVariant(ctx context.Context, tx pgx.Tx, productID, id 
 		active = *in.IsActive
 	}
 
+	// Stock is never written directly: the difference goes through the stock ledger.
+	stockDelta, reason, note := 0, inventory.ReasonAdjust, "stock set on variant"
 	if id == "" {
 		err = tx.QueryRow(ctx, `INSERT INTO product_variants (product_id, sku, barcode, price_cents, compare_at_price_cents,
 			currency, stock, net_weight_g, serving_size_text, serving_size_g, servings_per_container, reward_points,
-			is_default, is_active, sort_order)
-			VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING id::text`,
-			productID, in.SKU, in.Barcode, in.PriceCents, in.CompareAtPriceCents, currency, in.Stock,
+			is_default, is_active, sort_order, low_stock_threshold)
+			VALUES ($1,$2,$3,$4,$5,$6,0,$7,$8,$9,$10,$11,$12,$13,$14,COALESCE($15, 5)) RETURNING id::text`,
+			productID, in.SKU, in.Barcode, in.PriceCents, in.CompareAtPriceCents, currency,
 			in.NetWeightG, in.ServingSizeText, in.ServingSizeG, in.ServingsPerContainer, in.RewardPoints,
-			isDefault, active, in.SortOrder).Scan(&id)
+			isDefault, active, in.SortOrder, in.LowStockThreshold).Scan(&id)
 		if err != nil {
 			return "", err
 		}
+		if in.Stock != nil {
+			stockDelta, reason, note = *in.Stock, inventory.ReasonRestock, "initial stock"
+		}
 	} else {
-		if _, err := tx.Exec(ctx, `UPDATE product_variants SET sku=$2, barcode=$3, price_cents=$4,
-			compare_at_price_cents=$5, stock=$6, net_weight_g=$7, serving_size_text=$8, serving_size_g=$9,
-			servings_per_container=$10, reward_points=$11, is_default=$12, is_active=$13, sort_order=$14, updated_at=now()
-			WHERE id=$1`,
-			id, in.SKU, in.Barcode, in.PriceCents, in.CompareAtPriceCents, in.Stock, in.NetWeightG,
+		var current int
+		if err := tx.QueryRow(ctx, `UPDATE product_variants SET sku=$2, barcode=$3, price_cents=$4,
+			compare_at_price_cents=$5, net_weight_g=$6, serving_size_text=$7, serving_size_g=$8,
+			servings_per_container=$9, reward_points=$10, is_default=$11, is_active=$12, sort_order=$13,
+			low_stock_threshold=COALESCE($14, low_stock_threshold), updated_at=now()
+			WHERE id=$1 RETURNING stock`,
+			id, in.SKU, in.Barcode, in.PriceCents, in.CompareAtPriceCents, in.NetWeightG,
 			in.ServingSizeText, in.ServingSizeG, in.ServingsPerContainer, in.RewardPoints, isDefault, active,
-			in.SortOrder); err != nil {
+			in.SortOrder, in.LowStockThreshold).Scan(&current); err != nil {
 			return "", err
 		}
+		if in.Stock != nil {
+			stockDelta = *in.Stock - current
+		}
 		if _, err := tx.Exec(ctx, `DELETE FROM variant_option_values WHERE variant_id=$1`, id); err != nil {
+			return "", err
+		}
+	}
+	if stockDelta != 0 {
+		if _, err := inventory.Apply(ctx, tx, inventory.Change{VariantID: id, Delta: stockDelta, Reason: reason, Note: note}); err != nil {
+			if errors.Is(err, inventory.ErrInsufficientStock) {
+				return "", fieldError("stock", "cannot be lower than the quantity reserved for orders")
+			}
 			return "", err
 		}
 	}

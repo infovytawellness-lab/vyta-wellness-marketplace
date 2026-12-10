@@ -20,8 +20,11 @@ const (
 // Roles lists every valid account role.
 var Roles = []string{RoleCustomer, RoleSupport, RoleManager, RoleAdmin}
 
-// CatalogEditors may change categories, products and media.
+// CatalogEditors may change categories, products, stock and media.
 var CatalogEditors = []string{RoleAdmin, RoleManager}
+
+// Moderators may approve and reject customer reviews.
+var Moderators = []string{RoleAdmin, RoleManager, RoleSupport}
 
 // ErrUnauthorized is returned by an Authenticator for a missing, invalid or expired token.
 var ErrUnauthorized = errors.New("unauthorized")
@@ -100,6 +103,24 @@ func (g *Guard) Require(roles ...string) func(http.HandlerFunc) http.HandlerFunc
 			next(w, r.WithContext(WithPrincipal(r.Context(), p)))
 		}
 	}
+}
+
+// Identify returns the signed-in account of a request on a public route. A missing or
+// invalid token simply means an anonymous visitor; it never fails the request.
+func (g *Guard) Identify(r *http.Request) (Principal, bool) {
+	token, ok := BearerToken(r)
+	if !ok {
+		return Principal{}, false
+	}
+	p, err := g.auth.Authenticate(r.Context(), token)
+	if err != nil {
+		if !errors.Is(err, ErrUnauthorized) {
+			g.log.WarnContext(r.Context(), "optional authentication failed",
+				"request_id", RequestIDFrom(r.Context()), "error", err)
+		}
+		return Principal{}, false
+	}
+	return p, true
 }
 
 func unauthorized(w http.ResponseWriter) {

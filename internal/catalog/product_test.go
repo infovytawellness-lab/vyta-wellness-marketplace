@@ -76,7 +76,7 @@ func TestProductInputValidation(t *testing.T) {
 }
 
 func TestVariantInputValidation(t *testing.T) {
-	ok := VariantInput{SKU: " sw-907-banoffee ", PriceCents: 5285, CompareAtPriceCents: ptr[int64](6000), Stock: 3,
+	ok := VariantInput{SKU: " sw-907-banoffee ", PriceCents: 5285, CompareAtPriceCents: ptr[int64](6000), Stock: ptr(3),
 		OptionValueIDs: []string{"6F9619FF-8B86-D011-B42D-00CF4FC964FF"}}
 	ok.Normalize()
 	if err := ok.Validate(); err != nil {
@@ -86,7 +86,7 @@ func TestVariantInputValidation(t *testing.T) {
 		t.Fatalf("not normalized: %+v", ok)
 	}
 
-	bad := VariantInput{PriceCents: 5000, CompareAtPriceCents: ptr[int64](4000), Stock: -1, NetWeightG: ptr(0),
+	bad := VariantInput{PriceCents: 5000, CompareAtPriceCents: ptr[int64](4000), Stock: ptr(-1), NetWeightG: ptr(0),
 		OptionValueIDs: []string{"x"}}
 	bad.Normalize()
 	f := fields(t, bad.Validate())

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -70,7 +71,7 @@ func refreshSearch(ctx context.Context, q querier, productIDs ...string) error {
 const summaryColumns = `p.id::text, p.slug, p.name, p.short_description, p.status, p.is_featured,
 	p.published_at, p.created_at, b.id::text, b.slug, b.name,
 	dv.id::text, dv.price_cents, dv.compare_at_price_cents, dv.currency, dv.reward_points,
-	` + inStockExpr + `,
+	` + inStockExpr + `, COALESCE(rs.avg_rating, 0)::float8, COALESCE(rs.review_count, 0),
 	(SELECT m.url FROM product_media m WHERE m.product_id = p.id ORDER BY m.sort_order, m.created_at, m.id LIMIT 1)`
 
 func scanSummary(row pgx.Row) (ProductSummary, error) {
@@ -80,7 +81,7 @@ func scanSummary(row pgx.Row) (ProductSummary, error) {
 	err := row.Scan(&s.ID, &s.Slug, &s.Name, &s.ShortDescription, &s.Status, &s.IsFeatured,
 		&s.PublishedAt, &s.CreatedAt, &brandID, &brandSlug, &brandName,
 		&s.DefaultVariantID, &s.PriceCents, &s.CompareAtPriceCents, &s.Currency, &reward,
-		&s.InStock, &s.ImageURL)
+		&s.InStock, &s.RatingAvg, &s.ReviewCount, &s.ImageURL)
 	if err != nil {
 		return s, err
 	}
@@ -107,7 +108,7 @@ func (r *Repository) ListProducts(ctx context.Context, f ListFilter) ([]ProductS
 		return nil, 0, fmt.Errorf("count products: %w", err)
 	}
 
-	sql := `SELECT ` + summaryColumns + ` ` + from + ` ORDER BY ` + f.orderBy(queryArg) +
+	sql := `SELECT ` + summaryColumns + ` ` + from + ` ORDER BY ` + f.orderBy(queryArg, args) +
 		` LIMIT ` + args.add(f.Limit) + ` OFFSET ` + args.add(f.Offset)
 	rows, err := r.db.Query(ctx, sql, args.values...)
 	if err != nil {
@@ -256,7 +257,7 @@ func (r *Repository) Suggest(ctx context.Context, q string) ([]Suggestion, error
 const productColumns = `p.id::text, p.slug, p.name, p.short_description, p.description, p.status, p.is_featured,
 	p.ingredients_text, p.allergen_warning, p.usage_instructions, p.recommended_daily_portion,
 	p.warnings, p.legal_notice, p.seo_title, p.seo_description, p.published_at, p.created_at, p.updated_at,
-	b.id::text, b.slug, b.name`
+	b.id::text, b.slug, b.name, p.content, COALESCE(rs.avg_rating, 0)::float8, COALESCE(rs.review_count, 0)`
 
 // GetProduct loads a full product by id (byID) or slug. Public reads (admin false) only see
 // active products and their active variants, and never see stock numbers.
@@ -270,11 +271,12 @@ func (r *Repository) GetProduct(ctx context.Context, key string, byID, admin boo
 	}
 	var p Product
 	var brandID, brandSlug, brandName *string
-	err := r.db.QueryRow(ctx, `SELECT `+productColumns+` FROM products p LEFT JOIN brands b ON b.id = p.brand_id WHERE `+cond, key).Scan(
+	err := r.db.QueryRow(ctx, `SELECT `+productColumns+` FROM products p LEFT JOIN brands b ON b.id = p.brand_id
+		LEFT JOIN product_rating_summary rs ON rs.product_id = p.id WHERE `+cond, key).Scan(
 		&p.ID, &p.Slug, &p.Name, &p.ShortDescription, &p.Description, &p.Status, &p.IsFeatured,
 		&p.IngredientsText, &p.AllergenWarning, &p.UsageInstructions, &p.RecommendedDailyPortion,
 		&p.Warnings, &p.LegalNotice, &p.SEOTitle, &p.SEODescription, &p.PublishedAt, &p.CreatedAt, &p.UpdatedAt,
-		&brandID, &brandSlug, &brandName)
+		&brandID, &brandSlug, &brandName, &p.Content, &p.RatingAvg, &p.ReviewCount)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Product{}, ErrNotFound
 	}
@@ -294,6 +296,9 @@ func (r *Repository) GetProduct(ctx context.Context, key string, byID, admin boo
 	if p.Media, err = r.productMedia(ctx, p.ID, admin); err != nil {
 		return Product{}, err
 	}
+	if p.Highlights, err = r.Highlights(ctx, p.ID); err != nil {
+		return Product{}, err
+	}
 	if p.Variants, err = r.variants(ctx, r.db, `v.product_id = $1`, p.ID, !admin); err != nil {
 		return Product{}, err
 	}
@@ -310,7 +315,7 @@ func (r *Repository) GetProduct(ctx context.Context, key string, byID, admin boo
 	}
 	if !admin {
 		for i := range p.Variants {
-			p.Variants[i].Stock = nil
+			p.Variants[i].Stock, p.Variants[i].Reserved, p.Variants[i].LowStockThreshold = nil, nil, nil
 		}
 	}
 	return p, nil
@@ -379,14 +384,23 @@ func (r *Repository) productMedia(ctx context.Context, productID string, withKey
 
 const variantColumns = `v.id::text, v.product_id::text, v.sku, v.barcode, v.price_cents, v.compare_at_price_cents,
 	v.currency, v.stock, v.net_weight_g, v.serving_size_text, v.serving_size_g, v.servings_per_container,
-	v.reward_points, v.is_default, v.is_active, v.sort_order, v.created_at, v.updated_at`
+	v.reward_points, v.is_default, v.is_active, v.sort_order, v.created_at, v.updated_at,
+	v.reserved, v.low_stock_threshold, nb.batch_code, nb.best_before`
+
+// nextBatchJoin finds the batch a customer receives next: the one with the earliest
+// best-before date that is still in stock and not expired (first expired, first out).
+const nextBatchJoin = `LEFT JOIN LATERAL (
+		SELECT b.batch_code, b.best_before FROM inventory_batches b
+		WHERE b.variant_id = v.id AND b.quantity > 0 AND b.best_before >= current_date
+		ORDER BY b.best_before, b.created_at LIMIT 1
+	) nb ON true`
 
 // variants loads variants matching cond (with $1 = arg) and their option values.
 func (r *Repository) variants(ctx context.Context, q querier, cond string, arg any, activeOnly bool) ([]Variant, error) {
 	if activeOnly {
 		cond += ` AND v.is_active`
 	}
-	rows, err := q.Query(ctx, `SELECT `+variantColumns+` FROM product_variants v WHERE `+cond+`
+	rows, err := q.Query(ctx, `SELECT `+variantColumns+` FROM product_variants v `+nextBatchJoin+` WHERE `+cond+`
 		ORDER BY v.sort_order, v.price_cents, v.created_at, v.id`, arg)
 	if err != nil {
 		return nil, fmt.Errorf("list variants: %w", err)
@@ -396,15 +410,18 @@ func (r *Repository) variants(ctx context.Context, q querier, cond string, arg a
 	ids := []string{}
 	for rows.Next() {
 		var v Variant
-		var stock int
+		var stock, reserved, threshold int
+		var bestBefore *time.Time
 		if err := rows.Scan(&v.ID, &v.ProductID, &v.SKU, &v.Barcode, &v.PriceCents, &v.CompareAtPriceCents,
 			&v.Currency, &stock, &v.NetWeightG, &v.ServingSizeText, &v.ServingSizeG, &v.ServingsPerContainer,
-			&v.RewardPoints, &v.IsDefault, &v.IsActive, &v.SortOrder, &v.CreatedAt, &v.UpdatedAt); err != nil {
+			&v.RewardPoints, &v.IsDefault, &v.IsActive, &v.SortOrder, &v.CreatedAt, &v.UpdatedAt,
+			&reserved, &threshold, &v.BatchCode, &bestBefore); err != nil {
 			rows.Close()
 			return nil, err
 		}
-		v.Stock = &stock
-		v.InStock = stock > 0
+		v.Stock, v.Reserved, v.LowStockThreshold = &stock, &reserved, &threshold
+		v.InStock = stock > reserved
+		v.BestBefore = formatDate(bestBefore)
 		v.DiscountPercent = DiscountPercent(v.PriceCents, v.CompareAtPriceCents)
 		v.Options = []VariantOption{}
 		index[v.ID] = len(out)
@@ -494,19 +511,19 @@ type Availability struct {
 	LowStock  bool   `json:"low_stock"`
 }
 
-// LowStockThreshold is the stock level at or below which a variant shows "low stock".
-const LowStockThreshold = 5
-
 // VariantAvailability returns the stock state of an active variant of an active product.
+// Stock reserved for orders does not count as available; "low stock" uses the variant's own
+// threshold.
 func (r *Repository) VariantAvailability(ctx context.Context, id string) (Availability, error) {
-	var stock int
-	err := r.db.QueryRow(ctx, `SELECT v.stock FROM product_variants v JOIN products p ON p.id = v.product_id
-		WHERE v.id = $1 AND v.is_active AND p.status = 'active'`, id).Scan(&stock)
+	var available, threshold int
+	err := r.db.QueryRow(ctx, `SELECT v.stock - v.reserved, v.low_stock_threshold FROM product_variants v
+		JOIN products p ON p.id = v.product_id
+		WHERE v.id = $1 AND v.is_active AND p.status = 'active'`, id).Scan(&available, &threshold)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return Availability{}, ErrNotFound
 	}
 	if err != nil {
 		return Availability{}, fmt.Errorf("variant availability: %w", err)
 	}
-	return Availability{VariantID: id, InStock: stock > 0, LowStock: stock > 0 && stock <= LowStockThreshold}, nil
+	return Availability{VariantID: id, InStock: available > 0, LowStock: available > 0 && available <= threshold}, nil
 }

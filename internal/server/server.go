@@ -14,9 +14,12 @@ import (
 	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/config"
 	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/health"
 	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/httpx"
+	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/inventory"
 	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/media"
 	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/platform/storage"
+	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/review"
 	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/site"
+	"github.com/infovytawellness-lab/vyta-wellness-marketplace-backend-services/internal/wishlist"
 )
 
 // New builds the HTTP server with all routes registered.
@@ -61,5 +64,8 @@ func Routes(cfg config.Config, log *slog.Logger, db *pgxpool.Pool) *http.ServeMu
 	category.NewHandler(category.NewService(category.NewRepository(db)), guard, log, catalogHandler.ListProducts).Register(mux)
 	catalogHandler.Register(mux)
 	media.NewHandler(presigner, guard, log).Register(mux)
+	inventory.NewHandler(inventory.NewRepository(db), guard, log).Register(mux)
+	review.NewHandler(review.NewRepository(db), guard, log).Register(mux)
+	wishlist.NewHandler(wishlist.NewRepository(db), guard, catalogHandler.ListFavorites, log).Register(mux)
 	return mux
 }

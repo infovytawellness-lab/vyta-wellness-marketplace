@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Vyta Wellness Marketplace API",
-    "description": "All 61 API routes. Start with Health > Liveness. The deployed API is reachable through the SSH tunnel documented in endpoints.txt. Set accessToken in your local Postman variables from a successful registration or login. Use a disposable database when running the full collection: some requests create or modify records, and Logout revokes its token. Google and Apple routes require the relevant client ID on the server.",
+    "description": "All 91 API routes. Start with Health > Liveness. The deployed API is reachable through the SSH tunnel documented in endpoints.txt. Set accessToken in your local Postman variables from a successful registration or login. Use a disposable database when running the full collection: some requests create or modify records, and Logout revokes its token. Google and Apple routes require the relevant client ID on the server.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -99,6 +99,16 @@
       "key": "accountId",
       "value": "",
       "description": "Account to change the role of."
+    },
+    {
+      "key": "reviewId",
+      "value": "",
+      "description": "Copy data.id from Write a review."
+    },
+    {
+      "key": "relatedProductId",
+      "value": "",
+      "description": "Another product's id."
     }
   ],
   "item": [
@@ -205,6 +215,44 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/api/v1/search/suggest?q=whe"
+          }
+        },
+        {
+          "name": "Nutrition facts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/nutrition?flavor={{optionValueId}}",
+            "description": "Leave flavor empty for the default variant's flavor."
+          }
+        },
+        {
+          "name": "Related products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/related?type=similar&limit=8",
+            "description": "type: similar, bought_together, upsell."
+          }
+        },
+        {
+          "name": "Review summary",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/reviews/summary"
+          }
+        },
+        {
+          "name": "Reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/reviews?sort=newest&limit=10",
+            "description": "sort: newest, helpful, rating_desc, rating_asc. Filter: rating=1-5."
+          }
+        },
+        {
+          "name": "Products sorted by rating",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products?sort=rating&min_rating=4"
           }
         }
       ]
@@ -1062,6 +1110,383 @@
           }
         ]
       }
+    },
+    {
+      "name": "My reviews and favorites",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{accessToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Write a review",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}/reviews",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"title\": \"Great taste\",\n  \"body\": \"Mixes well, no lumps.\",\n  \"language\": \"en\",\n  \"variant_id\": null,\n  \"scores\": {\n    \"flavor\": 5,\n    \"texture\": 4,\n    \"appearance\": 5,\n    \"dissolution\": 5\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Waits for moderation. Copy data.id into reviewId."
+          }
+        },
+        {
+          "name": "Edit my review",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 4,\n  \"title\": \"Good\",\n  \"body\": \"\",\n  \"scores\": {\n    \"flavor\": 4\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Goes back to moderation."
+          }
+        },
+        {
+          "name": "Delete my review",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}"
+          }
+        },
+        {
+          "name": "Mark review helpful",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}/helpful"
+          }
+        },
+        {
+          "name": "Remove helpful vote",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/reviews/{{reviewId}}/helpful"
+          }
+        },
+        {
+          "name": "My reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/reviews"
+          }
+        },
+        {
+          "name": "My favorites",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me/favorites"
+          }
+        },
+        {
+          "name": "Add favorite",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/me/favorites",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": \"{{productId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove favorite",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/me/favorites/{{productId}}"
+          }
+        },
+        {
+          "name": "Product page (with is_favorite)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/products/{{productSlug}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - product page",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Set highlights",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/highlights",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"highlights\": [\n    {\n      \"value\": \"24 g\",\n      \"label\": \"PROTEIN\",\n      \"icon\": \"\"\n    },\n    {\n      \"value\": \"5.5 g\",\n      \"label\": \"BCAA\",\n      \"icon\": \"\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Set product details content",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/content",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": [\n    {\n      \"type\": \"heading\",\n      \"text\": \"Why choose it\"\n    },\n    {\n      \"type\": \"text\",\n      \"text\": \"High-quality whey protein.\"\n    },\n    {\n      \"type\": \"image\",\n      \"url\": \"https://pub-xxxx.r2.dev/product-images/...\",\n      \"alt\": \"\"\n    },\n    {\n      \"type\": \"stats\",\n      \"items\": [\n        {\n          \"value\": \"24 g\",\n          \"label\": \"protein\"\n        }\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Block types: heading, text, image, stats. Other fields are for the frontend."
+          }
+        },
+        {
+          "name": "Get nutrition tables",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/nutrition"
+          }
+        },
+        {
+          "name": "Set nutrition tables",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/nutrition",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tables\": [\n    {\n      \"option_value_id\": null,\n      \"basis_note\": \"per serving (30 g)\",\n      \"rows\": [\n        {\n          \"name\": \"Energy\",\n          \"unit\": \"kcal\",\n          \"per_serving\": 120,\n          \"per_100g\": 400,\n          \"per_daily_serving\": null,\n          \"ri_percent\": 6,\n          \"children\": []\n        },\n        {\n          \"name\": \"Fat\",\n          \"unit\": \"g\",\n          \"per_serving\": 1.5,\n          \"per_100g\": 5,\n          \"children\": [\n            {\n              \"name\": \"of which saturates\",\n              \"unit\": \"g\",\n              \"per_serving\": 0.9,\n              \"per_100g\": 3,\n              \"children\": []\n            }\n          ]\n        },\n        {\n          \"name\": \"Protein\",\n          \"unit\": \"g\",\n          \"per_serving\": 24,\n          \"per_100g\": 80,\n          \"children\": []\n        }\n      ]\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Replaces all tables. option_value_id: null = all flavors, or a flavor id for its own table."
+          }
+        },
+        {
+          "name": "Get relations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/relations"
+          }
+        },
+        {
+          "name": "Set relations",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/v1/admin/products/{{productId}}/relations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"relations\": [\n    {\n      \"product_id\": \"{{relatedProductId}}\",\n      \"type\": \"similar\"\n    },\n    {\n      \"product_id\": \"{{relatedProductId}}\",\n      \"type\": \"bought_together\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - stock",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Inventory list",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/inventory?low_stock=true&q="
+          }
+        },
+        {
+          "name": "Variant stock",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}"
+          }
+        },
+        {
+          "name": "Adjust stock",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}/adjust",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delta\": -2,\n  \"reason\": \"adjust\",\n  \"note\": \"damaged in storage\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "reason: adjust (any sign), restock or return (positive)."
+          }
+        },
+        {
+          "name": "List batches",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}/batches"
+          }
+        },
+        {
+          "name": "Add batch",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}/batches",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batch_code\": \"L2412A\",\n  \"best_before\": \"2027-12-31\",\n  \"quantity\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Adds the quantity to stock."
+          }
+        },
+        {
+          "name": "Stock history",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/inventory/{{variantId}}/movements?limit=50"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - reviews",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Moderation queue",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/admin/reviews?status=pending",
+            "description": "status: pending, approved, rejected, all. Admin, manager or support."
+          }
+        },
+        {
+          "name": "Approve review",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/reviews/{{reviewId}}/approve"
+          }
+        },
+        {
+          "name": "Reject review",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/admin/reviews/{{reviewId}}/reject"
+          }
+        }
+      ]
     }
   ]
 }

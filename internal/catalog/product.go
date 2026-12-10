@@ -3,6 +3,7 @@
 package catalog
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"regexp"
@@ -86,8 +87,12 @@ type Variant struct {
 	CompareAtPriceCents  *int64          `json:"compare_at_price_cents"`
 	DiscountPercent      int             `json:"discount_percent"`
 	Currency             string          `json:"currency"`
-	Stock                *int            `json:"stock,omitempty"` // admin responses only
+	Stock                *int            `json:"stock,omitempty"`               // admin responses only
+	Reserved             *int            `json:"reserved,omitempty"`            // admin responses only
+	LowStockThreshold    *int            `json:"low_stock_threshold,omitempty"` // admin responses only
 	InStock              bool            `json:"in_stock"`
+	BatchCode            *string         `json:"batch_code"`  // batch customers receive next (earliest best-before)
+	BestBefore           *string         `json:"best_before"` // YYYY-MM-DD
 	NetWeightG           *int            `json:"net_weight_g"`
 	ServingSizeText      string          `json:"serving_size_text"`
 	ServingSizeG         *int            `json:"serving_size_g"`
@@ -138,6 +143,11 @@ type Product struct {
 	UpdatedAt               time.Time       `json:"updated_at"`
 	DefaultVariantID        *string         `json:"default_variant_id"`
 	InStock                 bool            `json:"in_stock"`
+	RatingAvg               float64         `json:"rating_avg"`
+	ReviewCount             int             `json:"review_count"`
+	IsFavorite              *bool           `json:"is_favorite,omitempty"` // only for signed-in requests
+	Highlights              []Highlight     `json:"highlights"`
+	Content                 json.RawMessage `json:"content"`
 	Categories              []CategoryRef   `json:"categories"`
 	Tags                    []TagRef        `json:"tags"`
 	Media                   []Media         `json:"media"`
@@ -163,6 +173,8 @@ type ProductSummary struct {
 	Currency            *string    `json:"currency"`
 	RewardPoints        int        `json:"reward_points"`
 	InStock             bool       `json:"in_stock"`
+	RatingAvg           float64    `json:"rating_avg"`
+	ReviewCount         int        `json:"review_count"`
 	PublishedAt         *time.Time `json:"published_at"`
 	CreatedAt           time.Time  `json:"created_at"`
 }
@@ -299,11 +311,14 @@ func (in ProductInput) Validate() error {
 
 // VariantInput creates or replaces a variant.
 type VariantInput struct {
-	SKU                  string   `json:"sku"`
-	Barcode              string   `json:"barcode"`
-	PriceCents           int64    `json:"price_cents"`
-	CompareAtPriceCents  *int64   `json:"compare_at_price_cents"`
-	Stock                int      `json:"stock"`
+	SKU                 string `json:"sku"`
+	Barcode             string `json:"barcode"`
+	PriceCents          int64  `json:"price_cents"`
+	CompareAtPriceCents *int64 `json:"compare_at_price_cents"`
+	// Stock sets the stock level; the change is recorded in the stock ledger. Leave it out
+	// on updates to keep the current stock (use the inventory routes for day-to-day changes).
+	Stock                *int     `json:"stock"`
+	LowStockThreshold    *int     `json:"low_stock_threshold"`
 	NetWeightG           *int     `json:"net_weight_g"`
 	ServingSizeText      string   `json:"serving_size_text"`
 	ServingSizeG         *int     `json:"serving_size_g"`
@@ -343,8 +358,11 @@ func (in VariantInput) Validate() error {
 	if in.CompareAtPriceCents != nil && *in.CompareAtPriceCents <= in.PriceCents {
 		f["compare_at_price_cents"] = "must be greater than price_cents (it is the old, crossed-out price)"
 	}
-	if in.Stock < 0 {
+	if in.Stock != nil && *in.Stock < 0 {
 		f["stock"] = "must be zero or greater"
+	}
+	if in.LowStockThreshold != nil && (*in.LowStockThreshold < 0 || *in.LowStockThreshold > 100000) {
+		f["low_stock_threshold"] = "must be between 0 and 100000"
 	}
 	for field, v := range map[string]*int{"net_weight_g": in.NetWeightG, "serving_size_g": in.ServingSizeG, "servings_per_container": in.ServingsPerContainer} {
 		if v != nil && *v <= 0 {

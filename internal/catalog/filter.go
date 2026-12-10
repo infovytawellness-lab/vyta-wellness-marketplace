@@ -16,7 +16,7 @@ const (
 )
 
 // Sort orders accepted by the product list.
-var sortOrders = []string{"relevance", "newest", "price_asc", "price_desc", "discount", "name"}
+var sortOrders = []string{"relevance", "newest", "price_asc", "price_desc", "discount", "name", "rating"}
 
 var categoryPathPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*$`)
 
@@ -35,9 +35,14 @@ type ListFilter struct {
 	InStock  bool
 	IsNew    bool
 	Featured bool
-	Sort     string
-	Limit    int
-	Offset   int
+	// MinRating keeps products whose average approved rating is at least this (1-5).
+	MinRating *float64
+	// FavoriteOf keeps the favorites of this account, newest favorite first. Set only by
+	// the favorites route, never from query parameters.
+	FavoriteOf string
+	Sort       string
+	Limit      int
+	Offset     int
 }
 
 // ParseListFilter reads a filter from query parameters. It returns a *ValidationError for
@@ -115,6 +120,14 @@ func ParseListFilter(q url.Values, admin bool) (ListFilter, error) {
 	if len(f.Tags) > 20 {
 		bad["tags"] = "can contain at most 20 tags"
 	}
+	if v := strings.TrimSpace(q.Get("min_rating")); v != "" {
+		n, err := strconv.ParseFloat(v, 64)
+		if err != nil || n < 1 || n > 5 {
+			bad["min_rating"] = "must be a number from 1 to 5"
+		} else {
+			f.MinRating = &n
+		}
+	}
 	if f.Sort = strings.TrimSpace(q.Get("sort")); f.Sort != "" && !slices.Contains(sortOrders, f.Sort) {
 		bad["sort"] = "must be one of " + strings.Join(sortOrders, ", ")
 	}
@@ -178,10 +191,11 @@ func displayVariantJoin(admin bool) string {
 		ORDER BY v.is_default DESC, v.price_cents, v.sort_order, v.id
 		LIMIT 1
 	) dv ON true
-	LEFT JOIN brands b ON b.id = p.brand_id`
+	LEFT JOIN brands b ON b.id = p.brand_id
+	LEFT JOIN product_rating_summary rs ON rs.product_id = p.id`
 }
 
-const inStockExpr = `EXISTS (SELECT 1 FROM product_variants sv WHERE sv.product_id = p.id AND sv.is_active AND sv.stock > 0)`
+const inStockExpr = `EXISTS (SELECT 1 FROM product_variants sv WHERE sv.product_id = p.id AND sv.is_active AND sv.stock > sv.reserved)`
 
 // where builds the WHERE clause for f. queryArg is the placeholder holding the search
 // text ("" when there is no search) so ORDER BY can rank by it.
@@ -231,18 +245,31 @@ func (f ListFilter) where(args *sqlArgs) (clause string, queryArg string) {
 	if f.Featured {
 		conds = append(conds, `p.is_featured`)
 	}
+	if f.MinRating != nil {
+		conds = append(conds, `COALESCE(rs.avg_rating, 0) >= `+args.add(*f.MinRating))
+	}
+	if f.FavoriteOf != "" {
+		conds = append(conds, `EXISTS (SELECT 1 FROM wishlist_items w WHERE w.product_id = p.id AND w.account_id = `+args.add(f.FavoriteOf)+`)`)
+	}
 	if len(conds) == 0 {
 		return "", queryArg
 	}
 	return "WHERE " + strings.Join(conds, "\n AND "), queryArg
 }
 
-func (f ListFilter) orderBy(queryArg string) string {
+// orderBy returns the ORDER BY expression; args receives any extra parameters it needs.
+func (f ListFilter) orderBy(queryArg string, args *sqlArgs) string {
 	newest := `p.published_at DESC NULLS LAST, p.created_at DESC, p.id`
 	if f.Admin {
 		newest = `p.created_at DESC, p.id`
 	}
+	if f.FavoriteOf != "" && f.Sort == "newest" {
+		return `(SELECT w.created_at FROM wishlist_items w WHERE w.product_id = p.id AND w.account_id = ` +
+			args.add(f.FavoriteOf) + `) DESC, p.id`
+	}
 	switch f.Sort {
+	case "rating":
+		return `rs.avg_rating DESC NULLS LAST, rs.review_count DESC NULLS LAST, ` + newest
 	case "relevance":
 		if queryArg != "" {
 			return `ts_rank(p.search_vector, websearch_to_tsquery('english', ` + queryArg + `)) DESC, ` + newest
