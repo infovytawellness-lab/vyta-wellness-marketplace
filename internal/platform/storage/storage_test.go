@@ -1,7 +1,11 @@
 package storage
 
 import (
+	"bytes"
+	"context"
 	"errors"
+	"io"
+	"net/http"
 	"os"
 	"strings"
 	"testing"
@@ -57,4 +61,42 @@ func TestLiveBucket(t *testing.T) {
 	if err != nil || up.Method != "PUT" || !strings.Contains(up.URL, "X-Amz-Signature=") {
 		t.Fatalf("presign: %+v, %v", up, err)
 	}
+	if os.Getenv("STORAGE_LIVE_TEST_WRITE") != "1" {
+		return
+	}
+
+	// Full upload flow, as the admin app does it: PUT the file to the pre-signed URL,
+	// then check it exists with the right type and size, then delete it.
+	key := "product-images/_healthcheck/" + time.Now().UTC().Format("20060102T150405.000000000") + ".png"
+	up, err = c.PresignPut(t.Context(), key, "image/png", time.Minute)
+	if err != nil {
+		t.Fatal(err)
+	}
+	png := []byte("\x89PNG\r\n\x1a\nlive-test")
+	req, err := http.NewRequestWithContext(t.Context(), up.Method, up.URL, bytes.NewReader(png))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for k, v := range up.Headers {
+		req.Header.Set(k, v)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("upload to pre-signed URL: %d %s", resp.StatusCode, body)
+	}
+	t.Cleanup(func() {
+		if err := c.Delete(context.Background(), key); err != nil {
+			t.Errorf("cleanup: %v", err)
+		}
+	})
+	info, err := c.Head(t.Context(), key)
+	if err != nil || info.ContentType != "image/png" || info.Size != int64(len(png)) {
+		t.Fatalf("uploaded object: %+v %v", info, err)
+	}
+	t.Logf("pre-signed upload OK: %s (%d bytes, %s)", key, info.Size, info.ContentType)
 }
