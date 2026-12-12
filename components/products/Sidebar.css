@@ -1,0 +1,7 @@
+@reference "../../app/globals.css";
+
+
+/* Fixed below the header (h-16) so it slides over the page content without pushing it. */
+.sidebar--container {
+  @apply fixed top-16 bottom-0 left-0 z-40 flex flex-col w-[250px] p-6 bg-white shadow-lg;
+}

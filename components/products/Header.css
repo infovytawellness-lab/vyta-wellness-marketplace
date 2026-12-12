@@ -1,0 +1,21 @@
+@reference "../../app/globals.css";
+
+
+/* globals.css styles every <header> (fixed, 40px padding, space-between), so reset those here. */
+.header--container {
+  @apply relative z-50 flex items-center justify-start gap-3 w-full h-16 px-4 py-0 shrink-0 bg-white shadow-sm;
+}
+
+.header--logo {
+  @apply flex items-center;
+}
+
+/* globals.css styles every <button> (orange background, padding, uppercase, black hover fill
+   and scale), so reset those to keep this a plain icon button. */
+.header--menu-button {
+  @apply flex items-center justify-center w-10 h-10 p-0 rounded-md cursor-pointer bg-transparent text-black shadow-none normal-case transition-colors;
+
+  &:hover {
+    @apply bg-gray-100 shadow-none transform-none;
+  }
+}

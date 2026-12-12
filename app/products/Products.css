@@ -1,0 +1,10 @@
+@reference "../globals.css";
+
+
+.products--container {
+  @apply flex flex-col flex-1 h-screen bg-gray-300;
+}
+
+.products--content {
+  @apply flex flex-1;
+}
