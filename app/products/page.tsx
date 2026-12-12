@@ -8,10 +8,6 @@ const Products = () => {
     <main className="products--container">
       <Header />
       <Sidebar />
-      {/* A div, not a <section>: globals.css makes every <section> absolute and full-screen. */}
-      <div className="products--content">
-        Products
-      </div>
     </main>
   )
 }

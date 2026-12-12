@@ -6,8 +6,13 @@
   @apply relative z-50 flex items-center justify-start gap-3 w-full h-16 px-4 py-0 shrink-0 bg-white shadow-sm;
 }
 
+/* A <button>, so reset the globals.css button styles (orange fill, padding, hover fill and scale). */
 .header--logo {
-  @apply flex items-center;
+  @apply flex items-center p-0 cursor-pointer bg-transparent shadow-none;
+
+  &:hover {
+    @apply shadow-none transform-none;
+  }
 }
 
 /* globals.css styles every <button> (orange background, padding, uppercase, black hover fill
