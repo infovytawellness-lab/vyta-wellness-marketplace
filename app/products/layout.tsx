@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Header from "@/components/products/Header";
+import Sidebar from "@/components/products/Sidebar";
+import { productCategories } from "@/lib/data/categories";
 import "../globals.css";
+import "./Products.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,7 +28,13 @@ export default function ProductLayout({ children }: LayoutProps<"/products">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        {children}
+        {/* Header and sidebar live in the layout so they stay on /products and on every
+            category page under it; the sidebar stays mounted while navigating between them. */}
+        <main className="products--container">
+          <Header />
+          <Sidebar categories={productCategories} />
+          <div className="products--content">{children}</div>
+        </main>
       </body>
     </html>
   );

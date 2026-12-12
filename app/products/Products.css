@@ -5,6 +5,29 @@
   @apply flex flex-col flex-1 h-screen bg-gray-300;
 }
 
+/* Area below the header where each page renders. Scrolls on its own because
+   globals.css sets overflow: hidden on html and body. */
 .products--content {
-  @apply flex flex-1;
+  @apply flex flex-1 min-h-0 overflow-y-auto;
+}
+
+/* Shared by /products, /products/[categoryId] and /products/[categoryId]/[subCategoryId]. */
+.products--page {
+  @apply flex flex-col w-full gap-6 p-8;
+}
+
+.products--loading {
+  @apply text-sm text-gray-600;
+}
+
+.products--title {
+  @apply text-3xl font-bold text-black;
+}
+
+.products--subcategory-list {
+  @apply flex flex-wrap gap-3;
+
+  a {
+    @apply block px-4 py-2 rounded-md bg-white text-sm font-medium text-black shadow-sm transition-colors hover:bg-gray-100;
+  }
 }

@@ -1,14 +1,12 @@
 import React from 'react'
-import Header from "@/components/products/Header";
-import Sidebar from "@/components/products/Sidebar";
-import "./Products.css";
 
+// Header, sidebar and the category data now live in ./layout.tsx and lib/data/categories.ts,
+// so they are shared with the /products/[categoryId] pages.
 const Products = () => {
   return (
-    <main className="products--container">
-      <Header />
-      <Sidebar />
-    </main>
+    <div className="products--page">
+      <h1 className="products--title">All Products</h1>
+    </div>
   )
 }
 
