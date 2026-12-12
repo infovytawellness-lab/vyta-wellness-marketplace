@@ -1,0 +1,40 @@
+@reference "../../app/globals.css";
+
+
+.preview-product--card {
+  @apply flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm transition-shadow;
+
+  &:hover {
+    @apply shadow-md;
+  }
+}
+
+/* Square frame the images fill (next/image `fill` needs a positioned parent). */
+.preview-product--media {
+  @apply relative aspect-square w-full bg-gray-100;
+}
+
+.preview-product--image {
+  @apply object-contain transition-opacity duration-300 ease-out;
+}
+
+/* Hover image sits on top of the main one, hidden until the card is hovered. */
+.preview-product--image-hover {
+  @apply opacity-0;
+}
+
+.preview-product--card:hover .preview-product--image-hover {
+  @apply opacity-100;
+}
+
+.preview-product--card:hover .preview-product--image-main:has(+ .preview-product--image-hover) {
+  @apply opacity-0;
+}
+
+.preview-product--placeholder {
+  @apply flex h-full items-center justify-center text-sm text-gray-400;
+}
+
+.preview-product--name {
+  @apply px-4 py-3 text-base font-semibold text-black;
+}

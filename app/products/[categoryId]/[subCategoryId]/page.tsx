@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import PreviewProductItem from "@/components/products/PreviewProductItem";
 import { findSubCategory, productCategories } from "@/lib/data/categories";
 
 type SubCategoryPageProps = PageProps<"/products/[categoryId]/[subCategoryId]">;
@@ -33,5 +34,21 @@ async function SubCategoryContent({ params }: Pick<SubCategoryPageProps, "params
   if (!match) notFound();
   const { subCategory } = match;
 
-  return <h1 className="products--title">{subCategory.name}</h1>;
+  return (
+    <>
+      <h1 className="products--title">{subCategory.name}</h1>
+
+      {subCategory.products.length > 0 ? (
+        <ul className="products--grid">
+          {subCategory.products.map((product) => (
+            <li key={product.id}>
+              <PreviewProductItem product={product} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="products--empty">No products in this category yet.</p>
+      )}
+    </>
+  );
 }

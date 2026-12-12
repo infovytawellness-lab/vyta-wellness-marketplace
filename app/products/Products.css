@@ -24,6 +24,15 @@
   @apply text-3xl font-bold text-black;
 }
 
+/* Product cards on a sub category page: 1 column on phones, up to 4 on wide screens. */
+.products--grid {
+  @apply grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
+}
+
+.products--empty {
+  @apply text-sm text-gray-600;
+}
+
 .products--subcategory-list {
   @apply flex flex-wrap gap-3;
 
