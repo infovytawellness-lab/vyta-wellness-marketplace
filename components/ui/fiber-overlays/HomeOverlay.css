@@ -1,0 +1,349 @@
+@reference "../../../app/globals.css";
+
+
+.section--container {
+  @apply self-stretch mt-[5vh] ml-[5vw];
+
+  &.hidden {
+    @apply invisible opacity-0 pointer-events-none;
+  }
+
+  h1 {
+    /* Lines only break at the <br> tags in HomeOverlay.tsx. For each screen size:
+       inline = break here, hidden = stay on the same line.
+       break-1: after LET'S, break-2: after GET, break-3: after YOUR */
+    @apply whitespace-nowrap font-[900] italic font-[family-name:Nunito_Sans,sans-serif];
+
+    /* Phones (below 640px): sized so "SUPPLEMENT." fits the narrow width */
+    @apply text-[3rem] leading-[3rem] tracking-[-2px] text-[#000000];
+
+    .break-1 { @apply inline; }
+    .break-2 { @apply inline; }
+    .break-3 { @apply inline; }
+
+      /* Short phones (e.g. iPhone SE) */
+      @media (height < 800px) {
+        @apply text-[3rem] leading-[3rem] tracking-[-2px] mt-[5rem] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply inline; }
+        .break-3 { @apply inline; }
+      }
+      @media (height < 700px) {
+        @apply text-[2.8rem] leading-[3rem] tracking-[-2px] mt-[5rem] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply inline; }
+        .break-3 { @apply inline; }
+      }
+  
+      /* Large phones / small tablets (sm: 640px - 767px) */
+      @variant sm {
+        @apply text-[4rem] leading-[4.4rem] tracking-[-3px] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply inline; }
+        .break-3 { @apply inline; }
+  
+        /* Short: phones held sideways, heading on one line */
+        @media (height < 800px) {
+          @apply text-[3.5rem] leading-[3.5rem] tracking-[-3px] text-[#000000];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply inline; }
+          .break-3 { @apply inline; }
+        }
+
+        @media (height < 700px) {
+          @apply text-[3rem] leading-[3.5rem] tracking-[-3px] text-[#000000];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply inline; }
+        }
+      }
+  
+      /* Tablets (md: 768px - 1023px) */
+      @variant md {
+        @apply text-[4rem] leading-[4.9rem] tracking-[-4px] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply hidden; }
+        .break-3 { @apply inline; }
+  
+        /* Short: phones held sideways, heading on one line */
+        @media (height < 800px) {
+          @apply text-[3.8rem] leading-[4.2rem] tracking-[-4px] text-[#000000];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply inline; }
+        }
+        @media (height < 700px){
+          @apply text-[3.5rem] leading-[3.8rem] tracking-[-4px] text-[#000000];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply inline; }
+        }
+
+      }
+  
+      /* Small laptops (lg: 1024px - 1279px) */
+      @variant lg {
+        @apply text-[5.8rem] leading-[6.5rem] tracking-[-5px] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply hidden; }
+        .break-3 { @apply inline; }
+  
+        /* Short: small laptop / low browser window */
+        @media (height < 800px) {
+          @apply text-[5.2rem] leading-[5rem] tracking-[-3px] text-[#000000];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply inline; }
+        }
+
+        @media (height < 700px) {
+          @apply text-[4rem] leading-[4rem] tracking-[-3px] text-[#000000];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply inline; }
+        }
+
+
+      }
+  
+      /* Desktops (xl: 1280px - 1535px) */
+      @variant xl {
+        @apply text-[7.5rem] leading-[7.75rem] tracking-[-6px] text-[#000000];
+  
+        .break-1 { @apply inline; }
+        .break-2 { @apply hidden; }
+        .break-3 { @apply inline; }
+  
+        /* Short: laptop / low browser window */
+        @media (height < 800px) {
+          @apply text-[6.2rem] leading-[6.2rem] tracking-[-4px] text-[#000000];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply inline; }
+        }
+
+        @media (height < 700px) {
+          @apply text-[5rem] leading-[5.5rem] tracking-[-4px] text-[#000000];
+  
+          .break-1 { @apply inline; }
+          .break-2 { @apply hidden; }
+          .break-3 { @apply inline; }
+        }
+
+      }
+
+  }
+}
+
+.support--content {
+  /* For each screen size: top / left move the whole block (paragraph + button),
+     the "p" rule sets the paragraph's width, text size and gap above the button.
+     Use px/rem for top, not %: the parent has no fixed height, so % does nothing. */
+  @apply relative;
+
+  /* Phones (below 640px): max-w keeps the paragraph inside very narrow screens */
+  @apply top-[180px] left-[0px];
+
+  p {
+    @apply w-full max-w-[90vw] mb-[48px] text-[1.15rem] leading-[1.4rem];
+  }
+
+  /* SHOP NOW button (background color is set in HomeOverlay.tsx) */
+  .shop--button {
+    @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+  }
+
+  /* Short phones (e.g. iPhone SE) */
+  @media (height < 800px) {
+    @apply top-[90px] left-[0px];
+
+    p {
+      @apply w-full max-w-[90vw] mb-[48px] text-[1rem] leading-[1.3rem];
+    }
+
+    .shop--button {
+      @apply px-[30px] py-[15px] gap-[8px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+  }
+  @media (height < 700px) {
+    @apply top-[90px] left-[0px];
+
+    p {
+      @apply w-full max-w-[90vw] mb-[48px] text-[0.9rem] leading-[1.5rem];
+    }
+
+    .shop--button {
+      @apply px-[24px] py-[12px] gap-[8px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+  }
+
+  /* Large phones / small tablets (sm: 640px - 767px) */
+  @variant sm {
+    @apply top-[140px] left-[0px];
+
+    p {
+      @apply w-full mb-[48px] text-[1.2rem] leading-[1.5rem];
+    }
+
+    .shop--button {
+      @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+
+    /* Short: phones held sideways, heading on one line */
+    @media (height < 800px) {
+      @apply top-[110px] left-[0px];
+
+      p {
+        @apply w-full mb-[48px] text-[1.1rem] leading-[1.4rem];
+      }
+
+      .shop--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+    @media (height < 700px) {
+      @apply top-[100px] left-[0px];
+
+      p {
+        @apply w-full mb-[48px] text-[1rem] leading-[1.5rem];
+      }
+
+      .shop--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+
+
+  }
+
+  /* Tablets (md: 768px - 1023px) */
+  @variant md {
+    @apply top-[60px] left-[0px];
+
+    p {
+      @apply w-[400px] mb-[48px] text-[1.4rem] leading-[1.8rem];
+    }
+
+    .shop--button {
+      @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+
+    /* Short: phones held sideways, heading on one line */
+    @media (height < 800px) {
+      @apply top-[50px] left-[0px];
+
+      p {
+        @apply w-[380px] mb-[48px] text-[1.2rem] leading-[1.6rem];
+      }
+
+      .shop--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+
+    @media (height < 700px) {
+      @apply top-[40px] left-[0px];
+
+      p {
+        @apply w-[360px] mb-[48px] text-[1rem] leading-[1.5rem];
+      }
+
+      .shop--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+
+
+  }
+
+  /* Small laptops (lg: 1024px - 1279px) */
+  @variant lg {
+    @apply top-[60px] left-[0px];
+
+    p {
+      @apply w-[550px] mb-[48px] text-[1.6rem] leading-[2rem];
+    }
+
+    .shop--button {
+      @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+
+    /* Short: small laptop / low browser window */
+    @media (height < 800px) {
+      @apply top-[50px] left-[0px];
+
+      p {
+        @apply w-[500px] mb-[48px] text-[1.3rem] leading-[1.8rem];
+      }
+
+      .shop--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+
+    @media (height < 700px) {
+      @apply top-[40px] left-[0px];
+
+      p {
+        @apply w-[400px] mb-[48px] text-[1rem] leading-[1.5rem];
+      }
+
+      .shop--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+
+  }
+
+  /* Desktops (xl: 1280px and up) */
+  @variant xl {
+    @apply top-[60px] left-[0px];
+
+    p {
+      @apply w-[750px] mb-[48px] text-[1.6rem] leading-[2rem];
+    }
+
+    .shop--button {
+      @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+
+    /* Short: laptop / low browser window */
+    @media (height < 800px) {
+      @apply top-[50px] left-[0px];
+
+      p {
+        @apply w-[630px] mb-[48px] text-[1.3rem] leading-[1.8rem];
+      }
+
+      .shop--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+
+    @media (height < 700px) {
+      @apply top-[40px] left-[0px];
+
+      p {
+        @apply w-[500px] mb-[48px] text-[1rem] leading-[1.5rem];
+      }
+
+      .shop--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+
+
+  }
+}

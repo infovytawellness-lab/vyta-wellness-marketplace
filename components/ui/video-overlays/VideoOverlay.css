@@ -1,0 +1,129 @@
+@reference "../../../app/globals.css";
+
+
+/* Bottom-center action button over the video.
+   For each screen size: "bottom" moves the button up/down, the
+   ".video--button" rule sets its padding, gap and text size.
+   Background, hover fill and scale come from the global `button` styles. */
+.video--action {
+  @apply absolute inset-x-0 flex justify-center;
+
+  /* Phones (below 640px) */
+  @apply bottom-[48px];
+
+  .video--button {
+    @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+  }
+
+  /* Short phones (e.g. iPhone SE) */
+  @media (height < 800px) {
+    @apply bottom-[40px];
+
+    .video--button {
+      @apply px-[30px] py-[15px] gap-[8px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+  }
+  @media (height < 700px) {
+    @apply bottom-[32px];
+
+    .video--button {
+      @apply px-[24px] py-[12px] gap-[8px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+  }
+
+  /* Large phones / small tablets (sm: 640px - 767px) */
+  @variant sm {
+    @apply bottom-[56px];
+
+    .video--button {
+      @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+
+    @media (height < 800px) {
+      @apply bottom-[40px];
+
+      .video--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+    @media (height < 700px) {
+      @apply bottom-[32px];
+
+      .video--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+  }
+
+  /* Tablets (md: 768px - 1023px) */
+  @variant md {
+    @apply bottom-[64px];
+
+    .video--button {
+      @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+
+    @media (height < 800px) {
+      @apply bottom-[48px];
+
+      .video--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+    @media (height < 700px) {
+      @apply bottom-[36px];
+
+      .video--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+  }
+
+  /* Small laptops (lg: 1024px - 1279px) */
+  @variant lg {
+    @apply bottom-[72px];
+
+    .video--button {
+      @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+
+    @media (height < 800px) {
+      @apply bottom-[56px];
+
+      .video--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+    @media (height < 700px) {
+      @apply bottom-[40px];
+
+      .video--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+  }
+
+  /* Desktops (xl: 1280px and up) */
+  @variant xl {
+    @apply bottom-[80px];
+
+    .video--button {
+      @apply px-[30px] py-[15px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+    }
+
+    @media (height < 800px) {
+      @apply bottom-[60px];
+
+      .video--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+    @media (height < 700px) {
+      @apply bottom-[44px];
+
+      .video--button {
+        @apply px-[24px] py-[12px] gap-[15px] text-[1rem] leading-[1.5rem] rounded-[4px];
+      }
+    }
+  }
+}
