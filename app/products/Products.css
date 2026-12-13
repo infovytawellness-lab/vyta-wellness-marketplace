@@ -9,6 +9,11 @@
    globals.css sets overflow: hidden on html and body. */
 .products--content {
   @apply flex flex-1 min-h-0 overflow-y-auto;
+
+  /* Set by DragScrollArea while the mouse is dragging the page up or down. */
+  &.is-dragging {
+    @apply cursor-grabbing;
+  }
 }
 
 /* Shared by /products, /products/[categoryId] and /products/[categoryId]/[subCategoryId]. */
@@ -22,21 +27,4 @@
 
 .products--title {
   @apply text-3xl font-bold text-black;
-}
-
-/* Product cards on a sub category page: 1 column on phones, up to 4 on wide screens. */
-.products--grid {
-  @apply grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
-}
-
-.products--empty {
-  @apply text-sm text-gray-600;
-}
-
-.products--subcategory-list {
-  @apply flex flex-wrap gap-3;
-
-  a {
-    @apply block px-4 py-2 rounded-md bg-white text-sm font-medium text-black shadow-sm transition-colors hover:bg-gray-100;
-  }
 }

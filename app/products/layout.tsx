@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import DragScrollArea from "@/components/products/DragScrollArea";
 import Header from "@/components/products/Header";
 import Sidebar from "@/components/products/Sidebar";
 import { productCategories } from "@/lib/data/categories";
@@ -33,7 +34,8 @@ export default function ProductLayout({ children }: LayoutProps<"/products">) {
         <main className="products--container">
           <Header />
           <Sidebar categories={productCategories} />
-          <div className="products--content">{children}</div>
+          {/* Scrolls by wheel, scrollbar, swipe, or click-and-drag anywhere inside it. */}
+          <DragScrollArea className="products--content">{children}</DragScrollArea>
         </main>
       </body>
     </html>

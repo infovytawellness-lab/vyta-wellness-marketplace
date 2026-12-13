@@ -1,0 +1,50 @@
+@reference "../../globals.css";
+
+
+/* One row per sub category, stacked down the page. */
+.category-page--rows {
+  @apply flex flex-col gap-10;
+}
+
+/* Each row is a <section>. globals.css has a bare `section` rule for the home page
+   (absolute, full size, centered), so undo that here to keep rows in normal flow. */
+.category-page--row {
+  @apply static inset-auto flex flex-col items-stretch justify-start h-auto w-full gap-4;
+}
+
+/* Sub category name on the left, "View all" link on the right. */
+.category-page--row-header {
+  @apply flex items-center justify-between gap-4;
+}
+
+.category-page--row-title {
+  @apply text-xl font-semibold text-black;
+
+  a {
+    @apply transition-colors hover:text-gray-600;
+  }
+}
+
+.category-page--row-link {
+  @apply shrink-0 text-sm font-medium text-gray-700 underline-offset-4 hover:underline;
+}
+
+/* The sub category's products in a single horizontal line; scrolls sideways when
+   there are more cards than fit, by scrollbar, swipe or mouse drag (DragScrollList). */
+.category-page--row-products {
+  @apply flex gap-6 overflow-x-auto pb-2 snap-x cursor-grab select-none;
+
+  > li {
+    @apply w-64 shrink-0 snap-start;
+  }
+
+  /* Set by DragScrollList while the mouse is dragging the row. Snapping is off so the
+     row follows the mouse instead of jumping to the nearest card. */
+  &.is-dragging {
+    @apply cursor-grabbing snap-none;
+  }
+}
+
+.category-page--row-empty {
+  @apply text-sm text-gray-600;
+}
