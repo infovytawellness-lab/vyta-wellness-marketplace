@@ -28,3 +28,35 @@
 .products--title {
   @apply text-3xl font-bold text-black;
 }
+
+
+/* One block per main category, stacked down the page. */
+.all-products-page--categories {
+  @apply flex flex-col gap-14;
+}
+
+.all-products-page--category {
+  @apply flex flex-col gap-8;
+}
+
+/* Category name on the left, link to the category page on the right. */
+.all-products-page--category-header {
+  @apply flex items-center justify-between gap-4 pb-3 border-b border-gray-400;
+}
+
+.all-products-page--category-title {
+  @apply text-2xl font-bold text-black;
+
+  a {
+    @apply transition-colors hover:text-gray-600;
+  }
+}
+
+.all-products-page--category-link {
+  @apply shrink-0 text-sm font-medium text-gray-700 underline-offset-4 hover:underline;
+}
+
+/* The category's sub categories, one row each (components/products/SubCategoryRow). */
+.all-products-page--rows {
+  @apply flex flex-col gap-10;
+}
