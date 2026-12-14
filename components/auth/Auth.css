@@ -87,7 +87,7 @@
   @apply text-xs font-normal text-red-600;
 }
 
-/* Whole-form messages: API errors on sign-up, the "account created" note on sign-in. */
+/* Whole-form messages: API errors, and the "account created" note on sign-in. */
 .auth-form--alert {
   @apply px-3 py-2.5 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700;
 }

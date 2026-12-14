@@ -1,10 +1,15 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { AiOutlineClose } from "react-icons/ai";
 import "./Auth.css";
+
+const InAuthModalContext = createContext(false);
+
+/** True inside the modal, false on the full /sign-in and /sign-up pages. */
+export const useIsInAuthModal = () => useContext(InAuthModalContext);
 
 /**
  * Overlay shell for the intercepted /sign-in and /sign-up routes.
@@ -51,7 +56,7 @@ const AuthModal = ({ children }: { children: ReactNode }) => {
         >
           <AiOutlineClose size={20} />
         </button>
-        {children}
+        <InAuthModalContext.Provider value={true}>{children}</InAuthModalContext.Provider>
       </motion.div>
     </motion.div>
   );

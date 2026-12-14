@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { InputHTMLAttributes, SubmitEvent } from "react";
+import type { SubmitEvent } from "react";
 import { ROUTES } from "@/lib/constants/routes";
 import type { SignUpPayload } from "@/lib/types/auth";
 import { useAuthStore } from "@/lib/store/authStore";
+import AuthField from "./AuthField";
 
 type SignUpField = keyof SignUpPayload;
 
@@ -27,32 +28,6 @@ const readForm = (form: HTMLFormElement): SignUpPayload => {
   return Object.fromEntries(
     FIELDS.map((name) => [name, String(data.get(name) ?? "")]),
   ) as unknown as SignUpPayload;
-};
-
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
-  name: SignUpField;
-  label: string;
-  error?: string;
-};
-
-const Field = ({ name, label, error, ...input }: FieldProps) => {
-  const errorId = `sign-up-${name}-error`;
-  return (
-    <label className="auth-form--field">
-      <span>{label}</span>
-      <input
-        name={name}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        {...input}
-      />
-      {error && (
-        <span id={errorId} className="auth-form--error">
-          {error}
-        </span>
-      )}
-    </label>
-  );
 };
 
 const SignUpForm = () => {
@@ -96,14 +71,16 @@ const SignUpForm = () => {
       )}
 
       <div className="auth-form--row">
-        <Field
+        <AuthField
+          scope="sign-up"
           name="first_name"
           label="First name"
           type="text"
           autoComplete="given-name"
           error={errorFor("first_name")}
         />
-        <Field
+        <AuthField
+          scope="sign-up"
           name="last_name"
           label="Last name"
           type="text"
@@ -112,7 +89,8 @@ const SignUpForm = () => {
         />
       </div>
 
-      <Field
+      <AuthField
+        scope="sign-up"
         name="email"
         label="Email"
         type="email"
@@ -120,7 +98,8 @@ const SignUpForm = () => {
         error={errorFor("email")}
       />
 
-      <Field
+      <AuthField
+        scope="sign-up"
         name="phone_number"
         label="Phone number"
         type="tel"
@@ -129,7 +108,8 @@ const SignUpForm = () => {
         error={errorFor("phone_number")}
       />
 
-      <Field
+      <AuthField
+        scope="sign-up"
         name="address"
         label="Address"
         type="text"
@@ -137,7 +117,8 @@ const SignUpForm = () => {
         error={errorFor("address")}
       />
 
-      <Field
+      <AuthField
+        scope="sign-up"
         name="emirates_id"
         label="Emirates ID"
         type="text"
@@ -147,7 +128,8 @@ const SignUpForm = () => {
         error={errorFor("emirates_id")}
       />
 
-      <Field
+      <AuthField
+        scope="sign-up"
         name="username"
         label="Username"
         type="text"
@@ -155,7 +137,8 @@ const SignUpForm = () => {
         error={errorFor("username")}
       />
 
-      <Field
+      <AuthField
+        scope="sign-up"
         name="password"
         label="Password"
         type="password"
