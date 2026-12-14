@@ -72,7 +72,28 @@
     &::placeholder {
       @apply text-gray-400;
     }
+
+    &[aria-invalid="true"] {
+      @apply border-red-500;
+
+      &:focus {
+        @apply ring-red-500/20;
+      }
+    }
   }
+}
+
+.auth-form--error {
+  @apply text-xs font-normal text-red-600;
+}
+
+/* Whole-form messages: API errors on sign-up, the "account created" note on sign-in. */
+.auth-form--alert {
+  @apply px-3 py-2.5 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700;
+}
+
+.auth-form--notice {
+  @apply px-3 py-2.5 rounded-lg border border-green-200 bg-green-50 text-sm text-green-800;
 }
 
 /* globals.css styles every <button> (uppercase, hover scale), so keep the
@@ -82,6 +103,10 @@
 
   &:hover {
     @apply transform-none;
+  }
+
+  &:disabled {
+    @apply opacity-60 cursor-not-allowed;
   }
 }
 

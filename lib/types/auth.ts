@@ -4,8 +4,8 @@ export interface SignUpPayload {
   last_name: string;
   email: string;
   address: string;
-  /** 15 digits (784-YYYY-NNNNNNN-N without the dashes); fits safely in a JS number. */
-  emirates_id: number;
+  /** Sent as a string, as typed. The API rejects a JSON number here. */
+  emirates_id: string;
   phone_number: string;
   username: string;
   password: string;

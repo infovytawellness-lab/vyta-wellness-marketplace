@@ -1,103 +1,170 @@
 "use client";
 
 import Link from "next/link";
-import type { FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import type { InputHTMLAttributes, SubmitEvent } from "react";
 import { ROUTES } from "@/lib/constants/routes";
 import type { SignUpPayload } from "@/lib/types/auth";
+import { useAuthStore } from "@/lib/store/authStore";
 
-/** Reads the form into the API's shape. The browser has already checked required and pattern. */
-const toPayload = (form: HTMLFormElement): SignUpPayload => {
+type SignUpField = keyof SignUpPayload;
+
+/** Form order, used to focus the first field the API rejected. */
+const FIELDS: SignUpField[] = [
+  "first_name",
+  "last_name",
+  "email",
+  "phone_number",
+  "address",
+  "emirates_id",
+  "username",
+  "password",
+];
+
+/** Reads the form as typed; the API does all the checking. */
+const readForm = (form: HTMLFormElement): SignUpPayload => {
   const data = new FormData(form);
-  const text = (name: keyof SignUpPayload) => String(data.get(name) ?? "").trim();
+  return Object.fromEntries(
+    FIELDS.map((name) => [name, String(data.get(name) ?? "")]),
+  ) as unknown as SignUpPayload;
+};
 
-  return {
-    first_name: text("first_name"),
-    last_name: text("last_name"),
-    email: text("email"),
-    address: text("address"),
-    // Accepts 784-1990-1234567-1 or 784199012345671; the dashes are dropped.
-    emirates_id: Number(text("emirates_id").replace(/\D/g, "")),
-    phone_number: text("phone_number"),
-    username: text("username"),
-    // Not trimmed: spaces can be part of a password.
-    password: String(data.get("password") ?? ""),
-  };
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
+  name: SignUpField;
+  label: string;
+  error?: string;
+};
+
+const Field = ({ name, label, error, ...input }: FieldProps) => {
+  const errorId = `sign-up-${name}-error`;
+  return (
+    <label className="auth-form--field">
+      <span>{label}</span>
+      <input
+        name={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        {...input}
+      />
+      {error && (
+        <span id={errorId} className="auth-form--error">
+          {error}
+        </span>
+      )}
+    </label>
+  );
 };
 
 const SignUpForm = () => {
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const router = useRouter();
+
+  const register = useAuthStore((state) => state.register);
+  const isSubmitting = useAuthStore((state) => state.registerStatus === "loading");
+  const serverError = useAuthStore((state) => state.registerError);
+  const fieldErrors = useAuthStore((state) => state.registerFieldErrors);
+
+  const errorFor = (name: SignUpField) => fieldErrors[name]?.[0];
+
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const payload = toPayload(event.currentTarget);
-    void payload;
-    // TODO: send `payload` to the account-creation endpoint.
+    const form = event.currentTarget;
+
+    const ok = await register(readForm(form));
+    if (ok) {
+      form.reset();
+      router.replace(ROUTES.signIn, { scroll: false });
+      return;
+    }
+
+    // Move focus to the first field the API rejected, for keyboard and screen-reader users.
+    const { registerFieldErrors } = useAuthStore.getState();
+    const first = FIELDS.find((name) => registerFieldErrors[name]);
+    if (first) form.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus();
   };
 
   return (
-    <form className="auth-form" onSubmit={handleSubmit}>
+    <form className="auth-form" onSubmit={handleSubmit} noValidate>
       <div className="auth-form--intro">
         <h2 className="auth-form--title">Create your account</h2>
         <p className="auth-form--subtitle">Join Vyta in a few seconds.</p>
       </div>
 
-      <div className="auth-form--row">
-        <label className="auth-form--field">
-          <span>First name</span>
-          <input type="text" name="first_name" autoComplete="given-name" required />
-        </label>
+      {serverError && (
+        <p className="auth-form--alert" role="alert">
+          {serverError}
+        </p>
+      )}
 
-        <label className="auth-form--field">
-          <span>Last name</span>
-          <input type="text" name="last_name" autoComplete="family-name" required />
-        </label>
+      <div className="auth-form--row">
+        <Field
+          name="first_name"
+          label="First name"
+          type="text"
+          autoComplete="given-name"
+          error={errorFor("first_name")}
+        />
+        <Field
+          name="last_name"
+          label="Last name"
+          type="text"
+          autoComplete="family-name"
+          error={errorFor("last_name")}
+        />
       </div>
 
-      <label className="auth-form--field">
-        <span>Email</span>
-        <input type="email" name="email" autoComplete="email" required />
-      </label>
+      <Field
+        name="email"
+        label="Email"
+        type="email"
+        autoComplete="email"
+        error={errorFor("email")}
+      />
 
-      <label className="auth-form--field">
-        <span>Phone number</span>
-        <input
-          type="tel"
-          name="phone_number"
-          autoComplete="tel"
-          placeholder="+971 50 123 4567"
-          required
-        />
-      </label>
+      <Field
+        name="phone_number"
+        label="Phone number"
+        type="tel"
+        autoComplete="tel"
+        placeholder="+971501234567"
+        error={errorFor("phone_number")}
+      />
 
-      <label className="auth-form--field">
-        <span>Address</span>
-        <input type="text" name="address" autoComplete="street-address" required />
-      </label>
+      <Field
+        name="address"
+        label="Address"
+        type="text"
+        autoComplete="street-address"
+        error={errorFor("address")}
+      />
 
-      <label className="auth-form--field">
-        <span>Emirates ID</span>
-        <input
-          type="text"
-          name="emirates_id"
-          inputMode="numeric"
-          autoComplete="off"
-          placeholder="784-XXXX-XXXXXXX-X"
-          pattern="784-?\d{4}-?\d{7}-?\d"
-          title="15 digits starting with 784, e.g. 784-1990-1234567-1"
-          required
-        />
-      </label>
+      <Field
+        name="emirates_id"
+        label="Emirates ID"
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        placeholder="784-XXXX-XXXXXXX-X"
+        error={errorFor("emirates_id")}
+      />
 
-      <label className="auth-form--field">
-        <span>Username</span>
-        <input type="text" name="username" autoComplete="username" required />
-      </label>
+      <Field
+        name="username"
+        label="Username"
+        type="text"
+        autoComplete="username"
+        error={errorFor("username")}
+      />
 
-      <label className="auth-form--field">
-        <span>Password</span>
-        <input type="password" name="password" autoComplete="new-password" minLength={8} required />
-      </label>
+      <Field
+        name="password"
+        label="Password"
+        type="password"
+        autoComplete="new-password"
+        error={errorFor("password")}
+      />
 
-      <button type="submit" className="auth-form--submit">
-        Sign up
+      <button type="submit" className="auth-form--submit" disabled={isSubmitting}>
+        {isSubmitting ? "Creating account…" : "Sign up"}
       </button>
 
       <p className="auth-form--switch">
