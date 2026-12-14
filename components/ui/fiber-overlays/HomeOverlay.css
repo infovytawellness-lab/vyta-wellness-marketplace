@@ -347,3 +347,78 @@
 
   }
 }
+
+.header--logo {
+  width: 110px;
+  height: auto;
+}
+
+@media (min-width: 768px) {
+  .header--logo {
+    width: 140px;
+  }
+}
+
+.header--container {
+  /* Header bar (logo + shop icon). For each screen size: the padding sets the space
+     around the header. Layout (flex, fixed, space-between) comes from "header" in globals.css. */
+
+  /* Phones (below 640px) */
+  @apply px-[5vw] py-[20px] ;
+
+  /* Short phones (e.g. iPhone SE) */
+  @media (height < 800px) {
+    @apply px-[5vw] py-[16px];
+  }
+  @media (height < 700px) {
+    @apply px-[5vw] py-[12px];
+  }
+
+  /* Large phones / small tablets (sm: 640px - 767px) */
+  @variant sm {
+    @apply px-[5vw] py-[24px];
+
+    @media (height < 800px) {
+      @apply px-[5vw] py-[16px];
+    }
+    @media (height < 700px) {
+      @apply px-[5vw] py-[12px];
+    }
+  }
+
+  /* Tablets (md: 768px - 1023px) */
+  @variant md {
+    @apply px-[5vw] py-[30px];
+
+    @media (height < 800px) {
+      @apply px-[5vw] py-[20px];
+    }
+    @media (height < 700px) {
+      @apply px-[5vw] py-[16px];
+    }
+  }
+
+  /* Small laptops (lg: 1024px - 1279px) */
+  @variant lg {
+    @apply px-[5vw] py-[36px];
+
+    @media (height < 800px) {
+      @apply px-[5vw] py-[24px];
+    }
+    @media (height < 700px) {
+      @apply px-[5vw] py-[20px];
+    }
+  }
+
+  /* Desktops (xl: 1280px - 1535px) */
+  @variant xl {
+    @apply px-[5vw] py-[40px];
+
+    @media (height < 800px) {
+      @apply px-[5vw] py-[30px];
+    }
+    @media (height < 700px) {
+      @apply px-[5vw] py-[24px];
+    }
+  }
+}

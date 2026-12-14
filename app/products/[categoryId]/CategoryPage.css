@@ -1,0 +1,7 @@
+@reference "../../globals.css";
+
+
+/* One row per sub category (components/products/SubCategoryRow), stacked down the page. */
+.category-page--rows {
+  @apply flex flex-col gap-10;
+}

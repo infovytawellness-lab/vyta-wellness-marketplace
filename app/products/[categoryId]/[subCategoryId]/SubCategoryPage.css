@@ -1,0 +1,11 @@
+@reference "../../../globals.css";
+
+
+/* Product cards: 1 column on phones, up to 4 on wide screens. */
+.sub-category-page--grid {
+  @apply grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4;
+}
+
+.sub-category-page--empty {
+  @apply text-sm text-gray-600;
+}

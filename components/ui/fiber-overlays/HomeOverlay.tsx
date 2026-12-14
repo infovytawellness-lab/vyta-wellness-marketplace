@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { AiOutlineArrowLeft, AiOutlineShopping } from 'react-icons/ai';
 import { useSnapshot } from 'valtio';
@@ -26,13 +27,21 @@ export const HomeOverlay = () => {
         height: "100%",
         pointerEvents: "none",
       }}>
-       <motion.header 
+       <motion.header
+              className="header--container"
               initial={{ opacity: 0, y: -100 }}
               animate={{ opacity: 1, y: 0 }}
               transition={transition}
               >
-        Vita Web
-        <motion.div 
+        <Image
+          src="/svg/vita-logo.svg"
+          alt="Vita logo"
+          width={140}
+          height={51}
+          priority
+          className="header--logo"
+        />
+        <motion.div
            animate={{ x: snap.intro ? 0 : -200, opacity: snap.intro ? 1 : 1 }}
            transition={transition}
           >

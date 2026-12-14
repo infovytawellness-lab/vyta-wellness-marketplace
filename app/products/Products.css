@@ -1,0 +1,62 @@
+@reference "../globals.css";
+
+
+.products--container {
+  @apply flex flex-col flex-1 h-screen bg-gray-300;
+}
+
+/* Area below the header where each page renders. Scrolls on its own because
+   globals.css sets overflow: hidden on html and body. */
+.products--content {
+  @apply flex flex-1 min-h-0 overflow-y-auto;
+
+  /* Set by DragScrollArea while the mouse is dragging the page up or down. */
+  &.is-dragging {
+    @apply cursor-grabbing;
+  }
+}
+
+/* Shared by /products, /products/[categoryId] and /products/[categoryId]/[subCategoryId]. */
+.products--page {
+  @apply flex flex-col w-full gap-6 p-8;
+}
+
+.products--loading {
+  @apply text-sm text-gray-600;
+}
+
+.products--title {
+  @apply text-3xl font-bold text-black;
+}
+
+
+/* One block per main category, stacked down the page. */
+.all-products-page--categories {
+  @apply flex flex-col gap-14;
+}
+
+.all-products-page--category {
+  @apply flex flex-col gap-8;
+}
+
+/* Category name on the left, link to the category page on the right. */
+.all-products-page--category-header {
+  @apply flex items-center justify-between gap-4 pb-3 border-b border-gray-400;
+}
+
+.all-products-page--category-title {
+  @apply text-2xl font-bold text-black;
+
+  a {
+    @apply transition-colors hover:text-gray-600;
+  }
+}
+
+.all-products-page--category-link {
+  @apply shrink-0 text-sm font-medium text-gray-700 underline-offset-4 hover:underline;
+}
+
+/* The category's sub categories, one row each (components/products/SubCategoryRow). */
+.all-products-page--rows {
+  @apply flex flex-col gap-10;
+}
