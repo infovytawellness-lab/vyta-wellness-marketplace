@@ -1,0 +1,125 @@
+@reference "../../app/globals.css";
+
+/* ---------- Card (shared by the modal and the full pages) ---------- */
+
+.auth-card {
+  @apply flex flex-col w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-xl;
+}
+
+.auth-card--tabs {
+  @apply relative grid grid-cols-2 border-b border-gray-200;
+}
+
+.auth-card--tab {
+  @apply py-4 text-center text-sm font-semibold text-gray-500 transition-colors;
+
+  &:hover,
+  &[aria-current="page"] {
+    @apply text-black;
+  }
+}
+
+/* Half the tab bar wide; moved one tab width (100% of itself) to sit under "Sign up". */
+.auth-card--tab-indicator {
+  @apply absolute bottom-0 left-0 w-1/2 h-0.5 bg-[#dd5c18];
+}
+
+.auth-card--viewport {
+  @apply overflow-hidden;
+}
+
+/* Two panels side by side; AuthCard moves this by -50% to show the second one. */
+.auth-card--track {
+  @apply flex w-[200%];
+}
+
+.auth-card--panel {
+  @apply flex flex-col justify-center w-1/2 p-8;
+}
+
+/* ---------- Forms ---------- */
+
+.auth-form {
+  @apply flex flex-col gap-4;
+}
+
+.auth-form--intro {
+  @apply flex flex-col gap-1 mb-2;
+}
+
+.auth-form--title {
+  @apply text-2xl font-bold text-black;
+}
+
+.auth-form--subtitle {
+  @apply text-sm text-gray-500;
+}
+
+.auth-form--row {
+  @apply grid grid-cols-1 gap-4 sm:grid-cols-2;
+}
+
+.auth-form--field {
+  @apply flex flex-col gap-1.5 text-sm font-medium text-gray-700;
+
+  input {
+    @apply w-full px-3 py-2.5 rounded-lg border border-gray-300 bg-white text-base text-black outline-none transition-colors select-text;
+
+    &:focus {
+      @apply border-[#dd5c18] ring-2 ring-[#dd5c18]/20;
+    }
+
+    &::placeholder {
+      @apply text-gray-400;
+    }
+  }
+}
+
+/* globals.css styles every <button> (uppercase, hover scale), so keep the
+   brand colour but drop the scale and fill the width. */
+.auth-form--submit {
+  @apply justify-center w-full mt-2 py-3 rounded-lg normal-case;
+
+  &:hover {
+    @apply transform-none;
+  }
+}
+
+.auth-form--switch {
+  @apply text-center text-sm text-gray-500;
+
+  a {
+    @apply font-semibold text-[#dd5c18] underline-offset-4 hover:underline;
+  }
+}
+
+/* ---------- Modal ---------- */
+
+/* Scrolls when the card is taller than the screen (the sign-up form is). items-start plus
+   my-auto on the dialog centres it when it fits, without clipping its top when it doesn't. */
+.auth-modal--backdrop {
+  @apply fixed inset-0 z-100 flex items-start justify-center overflow-y-auto p-4 bg-black/50 backdrop-blur-sm;
+}
+
+.auth-modal--dialog {
+  @apply relative flex justify-center w-full max-w-md my-auto;
+}
+
+/* A <button>, so reset the globals.css button styles. */
+.auth-modal--close {
+  @apply absolute top-3 right-3 z-10 flex items-center justify-center w-9 h-9 p-0 rounded-full bg-transparent text-gray-500 shadow-none;
+
+  &:hover {
+    @apply bg-gray-100 text-black shadow-none transform-none;
+  }
+}
+
+/* ---------- Full page (/sign-in, /sign-up on a direct visit or refresh) ---------- */
+
+.auth-page {
+  @apply flex flex-col items-center justify-center gap-8 min-h-screen p-4 bg-gray-300;
+}
+
+.auth-page--logo {
+  @apply flex items-center;
+}

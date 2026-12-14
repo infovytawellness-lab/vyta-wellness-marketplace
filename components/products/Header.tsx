@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/lib/constants/routes";
 import { AiOutlineMenu, AiOutlineClose } from "react-icons/ai";
@@ -31,6 +32,10 @@ const Header = () => {
       <button type="button" className="header--logo" onClick={handleLogo}>
         <Image src="/svg/vita-logo.svg" alt="Vyta logo" width={120} height={40} priority />
       </button>
+      {/* Opens as a modal over the current page (intercepted by app/products/@auth). */}
+      <Link href={ROUTES.signIn} scroll={false} className="header--sign-in">
+        Sign in
+      </Link>
     </header>
   );
 };

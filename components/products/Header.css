@@ -24,3 +24,12 @@
     @apply bg-gray-100 shadow-none transform-none;
   }
 }
+
+/* Pushed to the right end of the header. */
+.header--sign-in {
+  @apply ml-auto px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#dd5c18] transition-colors;
+
+  &:hover {
+    @apply bg-black;
+  }
+}
