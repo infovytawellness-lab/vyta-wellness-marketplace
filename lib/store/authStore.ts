@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { loginUser, oauthSignIn, registerUser } from "@/lib/api/auth";
@@ -44,6 +45,8 @@ interface AuthState {
   resetLogin: () => void;
   /** Forgets the session on this device. */
   clearSession: () => void;
+  /** Signs out: forgets the session and removes the "vyta-auth" entry from localStorage. */
+  signOut: () => void;
 }
 
 const initialRegisterState = {
@@ -145,6 +148,12 @@ export const useAuthStore = create<AuthState>()(
 
       resetLogin: () => set(initialLoginState),
       clearSession: () => set({ session: null }),
+
+      signOut: () => {
+        set({ ...initialLoginState, session: null });
+        // `set` just saved `{ session: null }`: remove the "vyta-auth" key altogether.
+        useAuthStore.persist.clearStorage();
+      },
     }),
     {
       name: "vyta-auth",
@@ -158,3 +167,13 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 );
+
+/** True when the saved session holds an access token. Accurate in the browser once the store loads. */
+export const isSignedIn = () => Boolean(useAuthStore.getState().session?.access_token);
+
+/**
+ * Hook form of `isSignedIn`, updated on sign-in and sign-out. Renders false on the server and
+ * during hydration (the server cannot see localStorage), then the real value, with no mismatch.
+ */
+export const useIsSignedIn = () =>
+  useSyncExternalStore(useAuthStore.subscribe, isSignedIn, () => false);

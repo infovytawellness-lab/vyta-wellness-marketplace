@@ -7,14 +7,24 @@ import { ROUTES } from "@/lib/constants/routes";
 import { AiOutlineMenu, AiOutlineClose } from "react-icons/ai";
 import { useSnapshot } from "valtio";
 import { productsState } from "@/lib/store/productsStore";
+import { useAuthStore, useIsSignedIn } from "@/lib/store/authStore";
 import "./Header.css";
 
 const Header = () => {
   const snap = useSnapshot(productsState);
   const router = useRouter();
 
+  const isSignedIn = useIsSignedIn();
+  const signOut = useAuthStore((state) => state.signOut);
+
   const handleLogo = () => {
     router.push(ROUTES.home);
+  };
+
+  /** Removes "vyta-auth" from localStorage and goes to the home page. */
+  const handleSignOut = () => {
+    signOut();
+    router.replace(ROUTES.home);
   };
 
   return (
@@ -32,10 +42,16 @@ const Header = () => {
       <button type="button" className="header--logo" onClick={handleLogo}>
         <Image src="/svg/vita-logo.svg" alt="Vyta logo" width={120} height={40} priority />
       </button>
-      {/* Opens as a modal over the current page (intercepted by app/products/@auth). */}
-      <Link href={ROUTES.signIn} scroll={false} className="header--sign-in">
-        Sign in
-      </Link>
+      {isSignedIn ? (
+        <button type="button" className="header--sign-in" onClick={handleSignOut}>
+          Sign out
+        </button>
+      ) : (
+        // Opens as a modal over the current page (intercepted by app/products/@auth).
+        <Link href={ROUTES.signIn} scroll={false} className="header--sign-in">
+          Sign in
+        </Link>
+      )}
     </header>
   );
 };

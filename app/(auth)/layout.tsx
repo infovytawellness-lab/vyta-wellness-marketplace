@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import AuthCard from "@/components/auth/AuthCard";
+import { GuestOnlyGuard } from "@/components/guards/GuestOnlyGuard";
 import { ROUTES } from "@/lib/constants/routes";
 import "../globals.css";
 
@@ -31,13 +32,16 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <main className="auth-page">
-          <Link href={ROUTES.home} className="auth-page--logo" aria-label="Vyta home">
-            <Image src="/svg/vita-logo.svg" alt="Vyta logo" width={140} height={46} priority />
-          </Link>
-          <AuthCard />
-          {children}
-        </main>
+        {/* Signed-in users never see these pages: the guard sends them home. */}
+        <GuestOnlyGuard>
+          <main className="auth-page">
+            <Link href={ROUTES.home} className="auth-page--logo" aria-label="Vyta home">
+              <Image src="/svg/vita-logo.svg" alt="Vyta logo" width={140} height={46} priority />
+            </Link>
+            <AuthCard />
+            {children}
+          </main>
+        </GuestOnlyGuard>
       </body>
     </html>
   );
