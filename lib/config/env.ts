@@ -16,6 +16,8 @@ const required = (name: string, value: string | undefined): string => {
 export const publicEnv = {
   appUrl: process.env.NEXT_PUBLIC_APP_URL ?? "",
   apiBaseUrl: process.env.NEXT_PUBLIC_API_BASE_URL ?? "",
+  /** OAuth client ID for Google sign-in. Not a secret. Blank hides the Google button. */
+  googleClientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "",
 } as const;
 
 /** Server code only: these are empty in the browser, and some are secrets. */

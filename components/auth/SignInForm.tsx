@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { SubmitEvent } from "react";
+import { publicEnv } from "@/lib/config/env";
 import { ROUTES } from "@/lib/constants/routes";
 import type { SignInPayload } from "@/lib/types/auth";
 import { useAuthStore } from "@/lib/store/authStore";
 import AuthField from "./AuthField";
+import GoogleSignInButton from "./GoogleSignInButton";
 import { useIsInAuthModal } from "./AuthModal";
 
 type SignInField = keyof SignInPayload;
@@ -31,11 +33,23 @@ const SignInForm = () => {
   const registeredEmail = useAuthStore((state) => state.registeredEmail);
 
   const login = useAuthStore((state) => state.login);
+  const socialLogin = useAuthStore((state) => state.socialLogin);
   const isSubmitting = useAuthStore((state) => state.loginStatus === "loading");
   const serverError = useAuthStore((state) => state.loginError);
   const fieldErrors = useAuthStore((state) => state.loginFieldErrors);
 
   const errorFor = (name: SignInField) => fieldErrors[name]?.[0];
+
+  // The modal closes onto the page it was opened from; the full page goes home.
+  const leave = () => {
+    if (isInModal) router.back();
+    else router.replace(ROUTES.home);
+  };
+
+  /** Google gave us an ID token: trade it for a Vyta session. */
+  const handleGoogleCredential = async (idToken: string) => {
+    if (await socialLogin("google", idToken)) leave();
+  };
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -44,9 +58,7 @@ const SignInForm = () => {
     const ok = await login(readForm(form));
     if (ok) {
       form.reset();
-      // The modal closes onto the page it was opened from; the full page goes home.
-      if (isInModal) router.back();
-      else router.replace(ROUTES.home);
+      leave();
       return;
     }
 
@@ -101,6 +113,13 @@ const SignInForm = () => {
       <button type="submit" className="auth-form--submit" disabled={isSubmitting}>
         {isSubmitting ? "Signing in…" : "Sign in"}
       </button>
+
+      {publicEnv.googleClientId && (
+        <>
+          <p className="auth-form--divider">or</p>
+          <GoogleSignInButton onCredential={handleGoogleCredential} disabled={isSubmitting} />
+        </>
+      )}
 
       <p className="auth-form--switch">
         New to Vyta?{" "}

@@ -18,6 +18,14 @@ export interface SignInPayload {
   password: string;
 }
 
+/** Social sign-in providers the API accepts in /api/v1/auth/oauth/{provider}. */
+export type OAuthProvider = "google";
+
+/** Body sent to social sign-in: the ID token (a JWT) the provider gave the browser. */
+export interface OAuthSignInPayload {
+  id_token: string;
+}
+
 /** The signed-in account, as returned by login and GET /api/v1/auth/me. */
 export interface AuthUser {
   id: string;
@@ -32,7 +40,7 @@ export interface AuthUser {
   role: string;
 }
 
-/** Successful login response. Send the token as `Authorization: Bearer <access_token>`. */
+/** Successful login (password or social) response. Send the token as `Authorization: Bearer <access_token>`. */
 export interface AuthSession {
   access_token: string;
   token_type: string;

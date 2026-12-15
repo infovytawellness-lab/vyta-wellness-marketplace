@@ -110,6 +110,29 @@
   }
 }
 
+/* "or" with a rule either side, between the password form and social sign-in. */
+.auth-form--divider {
+  @apply flex items-center gap-3 text-xs uppercase tracking-wide text-gray-400;
+
+  &::before,
+  &::after {
+    @apply content-[''] flex-1 h-px bg-gray-200;
+  }
+}
+
+/* Google draws its button (an iframe) in here. The fixed height holds its space while it loads. */
+.auth-google {
+  @apply flex justify-center w-full min-h-11 transition-opacity;
+
+  &[data-disabled] {
+    @apply opacity-60 pointer-events-none;
+  }
+}
+
+.auth-form--hint {
+  @apply text-center text-sm text-gray-500;
+}
+
 .auth-form--switch {
   @apply text-center text-sm text-gray-500;
 

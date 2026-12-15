@@ -1,8 +1,13 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { loginUser, registerUser } from "@/lib/api/auth";
+import { loginUser, oauthSignIn, registerUser } from "@/lib/api/auth";
 import { ApiError, GENERAL_ERROR_MESSAGE, type FieldErrors } from "@/lib/api/client";
-import type { AuthSession, SignInPayload, SignUpPayload } from "@/lib/types/auth";
+import type {
+  AuthSession,
+  OAuthProvider,
+  SignInPayload,
+  SignUpPayload,
+} from "@/lib/types/auth";
 
 type RequestStatus = "idle" | "loading" | "success" | "error";
 
@@ -31,6 +36,11 @@ interface AuthState {
 
   /** Signs in and stores the session. Resolves true on success; failures are kept in the state above. */
   login: (payload: SignInPayload) => Promise<boolean>;
+  /**
+   * Signs in with an ID token from a provider (e.g. Google) and stores the session.
+   * Shares the login status and error with `login`, so the sign-in form shows either.
+   */
+  socialLogin: (provider: OAuthProvider, idToken: string) => Promise<boolean>;
   resetLogin: () => void;
   /** Forgets the session on this device. */
   clearSession: () => void;
@@ -112,6 +122,23 @@ export const useAuthStore = create<AuthState>()(
         } catch (error) {
           const { message, fieldErrors } = errorState(error);
           set({ loginStatus: "error", loginError: message, loginFieldErrors: fieldErrors });
+          return false;
+        }
+      },
+
+      socialLogin: async (provider, idToken) => {
+        if (get().loginStatus === "loading") return false;
+
+        set({ loginStatus: "loading", loginError: null, loginFieldErrors: {} });
+        try {
+          const session = await oauthSignIn(provider, { id_token: idToken });
+          set({ ...initialLoginState, loginStatus: "success", session, registeredEmail: null });
+          return true;
+        } catch (error) {
+          // No field to point at here, so a field message becomes the one form message.
+          const apiError = toApiError(error);
+          const fieldMessage = Object.values(apiError.fieldErrors)[0]?.[0];
+          set({ loginStatus: "error", loginError: fieldMessage ?? apiError.message });
           return false;
         }
       },
