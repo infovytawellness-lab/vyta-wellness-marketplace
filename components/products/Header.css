@@ -24,3 +24,13 @@
     @apply bg-gray-100 shadow-none transform-none;
   }
 }
+
+/* Pushed to the right end of the header. A link when signed out, a <button> (Sign out) when
+   signed in, so reset the globals.css button styles (uppercase, shadow, hover scale) too. */
+.header--sign-in {
+  @apply ml-auto px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#dd5c18] cursor-pointer shadow-none normal-case transition-colors;
+
+  &:hover {
+    @apply bg-black shadow-none transform-none;
+  }
+}

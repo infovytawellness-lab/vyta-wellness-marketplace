@@ -30,8 +30,8 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files are committed on purpose. Keep real secrets (API_KEY, AUTH_SECRET) out of
+# them, and set those on the hosting platform instead.
 
 # vercel
 .vercel

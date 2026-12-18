@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -19,7 +19,8 @@
     "react-dom": "19.3.0",
     "react-icons": "^5.7.0",
     "three": "^0.187.0",
-    "valtio": "^2.3.2"
+    "valtio": "^2.3.2",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
