@@ -1,8 +1,17 @@
 "use client";
 
-import { useRef, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import {
+  useImperativeHandle,
+  useRef,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  type Ref,
+} from "react";
 
 type DragScrollListProps = {
+  /** The <ul> itself, e.g. to scroll it from arrow buttons. */
+  ref?: Ref<HTMLUListElement>;
   className?: string;
   children: ReactNode;
 };
@@ -14,8 +23,9 @@ const DRAG_THRESHOLD = 5;
 // with a mouse. Up/down movement is left to the DragScrollArea around the page, which gets
 // the same pointer events as they bubble up. Touch and pen keep the browser's own swipe
 // scrolling. The items are passed in as children, so they can stay Server Components.
-const DragScrollList = ({ className, children }: DragScrollListProps) => {
+const DragScrollList = ({ ref, className, children }: DragScrollListProps) => {
   const listRef = useRef<HTMLUListElement>(null);
+  useImperativeHandle(ref, () => listRef.current!, []);
   const drag = useRef({ active: false, moved: false, startX: 0, startScrollLeft: 0 });
 
   const handlePointerDown = (event: PointerEvent<HTMLUListElement>) => {

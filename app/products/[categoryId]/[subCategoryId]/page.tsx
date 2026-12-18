@@ -43,7 +43,10 @@ async function SubCategoryContent({ params }: Pick<SubCategoryPageProps, "params
         <ul className="sub-category-page--grid">
           {subCategory.products.map((product) => (
             <li key={product.id}>
-              <PreviewProductItem product={product} />
+              <PreviewProductItem
+                product={product}
+                href={`/products/${categoryId}/${subCategoryId}/${product.id}`}
+              />
             </li>
           ))}
         </ul>

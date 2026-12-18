@@ -1,0 +1,68 @@
+@reference "../../app/globals.css";
+
+
+.product-gallery {
+  @apply relative min-w-0;
+}
+
+/* Large image over a 2x2 grid on small screens; side by side from md. */
+.product-gallery--grid {
+  @apply grid grid-cols-2 gap-4 md:grid-cols-4;
+}
+
+.product-gallery--tile {
+  @apply relative aspect-square overflow-hidden rounded-xl bg-gray-200;
+
+  &:first-child {
+    @apply col-span-2 md:row-span-2;
+  }
+}
+
+.product-gallery--image {
+  @apply object-cover;
+}
+
+/* The 16:9 video fills the square tile, cropped at the sides. */
+.product-gallery--preview {
+  @apply w-full h-full object-cover cursor-pointer;
+}
+
+/* Round white icon button. Resets the globals.css button styles (orange fill, padding,
+   hover fill and scale). */
+.product-gallery--button {
+  @apply absolute flex items-center justify-center w-10 h-10 p-0 rounded-full cursor-pointer bg-white text-black shadow-md transition-colors;
+
+  &:hover {
+    @apply bg-gray-200 shadow-md transform-none;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-black;
+  }
+}
+
+.product-gallery--expand {
+  @apply right-4 bottom-4;
+
+  /* The icon points to the top left; the design's points to the top right. */
+  svg {
+    @apply -scale-x-100;
+  }
+}
+
+.product-gallery--dialog {
+  @apply fixed inset-0 w-screen h-dvh max-w-none max-h-none m-0 p-0 bg-black;
+
+  .product-gallery--button:focus-visible {
+    @apply outline-white;
+  }
+}
+
+/* Fits the 16:9 video inside the screen, with black bars where the shapes differ. */
+.product-gallery--full-video {
+  @apply w-full h-full object-contain outline-none;
+}
+
+.product-gallery--close {
+  @apply top-4 right-4;
+}

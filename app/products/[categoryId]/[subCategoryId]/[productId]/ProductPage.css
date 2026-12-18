@@ -1,0 +1,17 @@
+@reference "../../../../globals.css";
+
+
+/* h-max so the light background also covers content taller than the scroll area. */
+.product-page {
+  @apply w-full h-max min-h-full p-4 bg-[#f7f7f7];
+}
+
+/* Gallery on the left and the purchase card on the right; stacked below xl. */
+.product-page--layout {
+  @apply grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_400px];
+}
+
+/* Stays in view while the page scrolls. */
+.product-page--purchase {
+  @apply min-w-0 xl:sticky xl:top-4;
+}

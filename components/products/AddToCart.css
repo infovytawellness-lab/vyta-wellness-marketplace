@@ -1,0 +1,170 @@
+@reference "../../app/globals.css";
+
+
+.add-to-cart {
+  @apply flex flex-col gap-4 w-full text-[#333];
+
+  /* globals.css styles every <button> (orange fill, padding, uppercase, black hover fill and
+     scale), so reset those here; each button below only adds its own look. */
+  button {
+    @apply justify-center gap-0 p-0 bg-transparent text-inherit font-normal shadow-none normal-case transition-colors;
+
+    &:hover {
+      @apply shadow-none transform-none;
+    }
+
+    &:focus-visible {
+      @apply outline-2 outline-offset-2 outline-black;
+    }
+
+    &:disabled {
+      @apply cursor-not-allowed;
+    }
+  }
+}
+
+.add-to-cart--card {
+  @apply flex flex-col gap-4 p-4 rounded-xl bg-white shadow-md;
+}
+
+/* Name on the left, link and heart icons on the right. */
+.add-to-cart--heading {
+  @apply flex items-start gap-1;
+}
+
+.add-to-cart--name {
+  @apply flex-1 min-w-0 text-xl font-medium;
+}
+
+.add-to-cart .add-to-cart--icon-button {
+  @apply shrink-0 w-7 h-7 rounded-full;
+
+  &:hover {
+    @apply bg-gray-100;
+  }
+
+  &[aria-pressed="true"] {
+    @apply text-[#d90000];
+  }
+}
+
+.add-to-cart--summary {
+  @apply flex items-center justify-between gap-4;
+}
+
+.add-to-cart--price {
+  @apply font-bold;
+}
+
+.add-to-cart--points {
+  @apply flex items-center gap-1.5 text-xs;
+}
+
+.add-to-cart--options {
+  @apply flex gap-2;
+}
+
+/* The arrow icon sits over the native select, which keeps its own arrow hidden. */
+.add-to-cart--size {
+  @apply relative flex-1 min-w-0;
+
+  svg {
+    @apply absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none;
+  }
+}
+
+.add-to-cart--select {
+  @apply w-full h-12 pl-4 pr-10 appearance-none rounded-full border border-gray-400 bg-white cursor-pointer;
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-black;
+  }
+}
+
+.add-to-cart--quantity {
+  @apply flex items-center justify-between shrink-0 w-24 h-12 px-2 rounded-full border border-gray-400;
+}
+
+.add-to-cart .add-to-cart--step {
+  @apply w-6 h-6 rounded-full bg-[#4a4a4a] text-white;
+
+  &:hover {
+    @apply bg-black;
+  }
+
+  &:disabled {
+    @apply bg-gray-300;
+  }
+}
+
+.add-to-cart--count {
+  @apply text-sm tabular-nums;
+}
+
+.add-to-cart--label {
+  @apply mb-4 text-xs font-medium text-gray-600;
+}
+
+.add-to-cart--flavors {
+  @apply relative;
+}
+
+/* One line of flavors; scrolls by arrows, swipe or mouse drag (DragScrollList).
+   Padding leaves room for the outline around the selected one. */
+.add-to-cart--flavor-list {
+  @apply flex gap-1 p-1 -m-1 overflow-x-auto select-none;
+  scrollbar-width: none;
+
+  > li {
+    @apply shrink-0 w-[84px];
+  }
+}
+
+.add-to-cart .add-to-cart--flavor {
+  @apply flex-col justify-start gap-2 w-full rounded-xl text-xs text-gray-500;
+
+  &:hover {
+    @apply text-black;
+  }
+
+  &[aria-pressed="true"] {
+    @apply font-semibold text-black;
+
+    .add-to-cart--flavor-image {
+      @apply outline-2 outline-black;
+    }
+  }
+}
+
+.add-to-cart--flavor-image {
+  @apply w-[84px] h-[84px] rounded-xl object-cover;
+}
+
+/* Centered on the 84px flavor images, over the list's edges. */
+.add-to-cart .add-to-cart--arrow {
+  @apply absolute top-[30px] w-6 h-6 rounded-full bg-[#333] text-white;
+
+  &:hover {
+    @apply bg-black;
+  }
+}
+
+.add-to-cart .add-to-cart--arrow-left {
+  @apply left-1;
+}
+
+.add-to-cart .add-to-cart--arrow-right {
+  @apply right-1;
+}
+
+.add-to-cart .add-to-cart--submit {
+  @apply w-full h-12 rounded-full bg-[#d90000] text-sm font-bold text-white;
+
+  &:hover {
+    @apply bg-[#b00000];
+  }
+
+  &:disabled {
+    @apply bg-gray-400;
+  }
+}

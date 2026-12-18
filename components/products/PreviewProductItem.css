@@ -9,6 +9,15 @@
   }
 }
 
+/* Fills the card. The outline is drawn inside because the card clips its overflow. */
+.preview-product--link {
+  @apply block;
+
+  &:focus-visible {
+    @apply rounded-3xl outline-2 -outline-offset-2 outline-black;
+  }
+}
+
 /* Square frame the images fill (next/image `fill` needs a positioned parent). */
 .preview-product--media {
   @apply relative aspect-square w-full bg-gray-100;
