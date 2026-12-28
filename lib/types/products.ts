@@ -12,7 +12,7 @@ export type ProductVideo = {
 export type ProductSize = {
   id: string;
   label: string;
-  /** In US dollars. */
+  /** In the product's `currency`. */
   price: number;
   /** Loyalty points earned for one unit. */
   points: number;
@@ -34,6 +34,8 @@ export type ProductDetails = {
   id: string;
   name: string;
   inStock: boolean;
+  /** ISO 4217 code for the size prices, e.g. "AED". */
+  currency: string;
   /** At least one; the first is preselected. */
   sizes: ProductSize[];
   /** Can be empty for products without flavors. */

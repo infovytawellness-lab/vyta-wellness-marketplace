@@ -1,7 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { selectCartCount, selectCartTotal, useCartStore } from "@/lib/store/cartStore";
+import {
+  selectCartCount,
+  selectCartCurrency,
+  selectCartTotal,
+  useCartStore,
+} from "@/lib/store/cartStore";
 import { formatPrice } from "@/lib/utils/format";
 import "./CartButton.css";
 
@@ -11,8 +16,10 @@ const MAX_BADGE_COUNT = 99;
 // while the cart is empty.
 const CartButton = () => {
   const count = useCartStore(selectCartCount);
-  const total = formatPrice(useCartStore(selectCartTotal));
-  const isEmpty = count === 0;
+  const amount = useCartStore(selectCartTotal);
+  const currency = useCartStore(selectCartCurrency);
+  const isEmpty = currency === undefined;
+  const total = isEmpty ? "" : formatPrice(amount, currency);
 
   // TODO: open the checkout page on click once there is one.
   return (

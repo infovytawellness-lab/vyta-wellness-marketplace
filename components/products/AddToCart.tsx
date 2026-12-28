@@ -34,7 +34,7 @@ const COPIED_MS = 2000;
 // Purchase card for a product page: price, size, quantity and flavor, with the
 // "Add to Cart" button under it.
 const AddToCart = ({ product, flavorId, onFlavorChange }: AddToCartProps) => {
-  const { name, sizes, flavors, inStock } = product;
+  const { name, currency, sizes, flavors, inStock } = product;
   const addItem = useCartStore((state) => state.addItem);
 
   const [sizeId, setSizeId] = useState(sizes[0].id);
@@ -75,6 +75,7 @@ const AddToCart = ({ product, flavorId, onFlavorChange }: AddToCartProps) => {
       sizeId: size.id,
       flavorId,
       unitPrice: size.price,
+      currency,
       quantity,
     });
   };
@@ -106,7 +107,7 @@ const AddToCart = ({ product, flavorId, onFlavorChange }: AddToCartProps) => {
         </div>
 
         <div className="add-to-cart--summary">
-          <span className="add-to-cart--price">{formatPrice(size.price)}</span>
+          <span className="add-to-cart--price">{formatPrice(size.price, currency)}</span>
           <span className="add-to-cart--points" title="Points earned">
             <FaCrown size={13} aria-hidden />
             {size.points}

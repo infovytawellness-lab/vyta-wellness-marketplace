@@ -6,10 +6,11 @@ export const productDetails: ProductDetails[] = [
   {
     id: "real-whay",
     name: "Real Whay",
+    currency: "AED",
     inStock: true,
     sizes: [
-      { id: "907g", label: "907 g", price: 57.44, points: 275 },
-      { id: "2000g", label: "2000 g", price: 109.99, points: 540 },
+      { id: "907g", label: "907 g", price: 24000, points: 275 },
+      { id: "2000g", label: "2000 g", price: 46000, points: 540 },
     ],
     flavors: [
       {
@@ -161,10 +162,11 @@ export const productDetails: ProductDetails[] = [
   {
     id: "supreme-whay",
     name: "Supreme Whay",
+    currency: "AED",
     inStock: true,
     sizes: [
-      { id: "907g", label: "907 g", price: 62.99, points: 310 },
-      { id: "2000g", label: "2000 g", price: 119.99, points: 595 },
+      { id: "907g", label: "907 g", price: 20000, points: 310 },
+      { id: "2000g", label: "2000 g", price: 38000, points: 595 },
     ],
     flavors: [
       {

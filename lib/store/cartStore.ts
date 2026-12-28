@@ -6,8 +6,10 @@ export type CartItem = {
   sizeId: string;
   /** Undefined when the product has no flavors. */
   flavorId?: string;
-  /** Price of one unit in US dollars, as shown when it was added. */
+  /** Price of one unit in `currency`, as shown when it was added. */
   unitPrice: number;
+  /** ISO 4217 code, e.g. "AED". */
+  currency: string;
   quantity: number;
 };
 
@@ -41,6 +43,9 @@ export const useCartStore = create<CartState>()(
       name: "vyta-cart",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ items: state.items }),
+      // Version 0 items had US dollar prices and no currency: start those carts empty.
+      version: 1,
+      migrate: () => ({ items: [] }),
     },
   ),
 );
@@ -49,6 +54,9 @@ export const useCartStore = create<CartState>()(
 export const selectCartCount = (state: CartState) =>
   state.items.reduce((count, item) => count + item.quantity, 0);
 
-/** Cart total in US dollars. */
+/** Currency of the cart, undefined while it is empty. Assumes every product uses the same one. */
+export const selectCartCurrency = (state: CartState) => state.items[0]?.currency;
+
+/** Cart total, in the currency from `selectCartCurrency`. */
 export const selectCartTotal = (state: CartState) =>
   state.items.reduce((total, item) => total + item.unitPrice * item.quantity, 0);
