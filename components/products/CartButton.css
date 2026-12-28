@@ -1,0 +1,25 @@
+@reference "../../app/globals.css";
+
+/* No fill: the white cart-logo.svg sits directly on the dark header. Resets the globals.css button styles (orange fill,
+   padding, uppercase, hover fill and scale). */
+.cart-button {
+  @apply flex items-center gap-3 h-10 px-3 py-0 rounded-lg text-sm font-bold text-white bg-transparent cursor-pointer shadow-none normal-case transition-colors;
+
+  &:hover {
+    @apply bg-white/10 shadow-none transform-none;
+  }
+}
+
+.cart-button--icon {
+  @apply relative shrink-0;
+}
+
+/* Over the top right corner of the cart icon. */
+.cart-button--badge {
+  @apply absolute -top-2 -right-2 flex items-center justify-center min-w-4 h-4 px-1 rounded-full text-[10px] leading-none text-white bg-red-600;
+}
+
+/* No room for it beside the logo and Sign in on phones; the badge still shows the count. */
+.cart-button--total {
+  @apply hidden sm:inline tabular-nums;
+}

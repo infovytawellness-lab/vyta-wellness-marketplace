@@ -14,7 +14,9 @@ import {
   AiOutlineRight,
 } from "react-icons/ai";
 import { FaCrown } from "react-icons/fa";
+import { useCartStore } from "@/lib/store/cartStore";
 import type { ProductDetails } from "@/lib/types/products";
+import { formatPrice } from "@/lib/utils/format";
 import DragScrollList from "./DragScrollList";
 import "./AddToCart.css";
 
@@ -29,12 +31,11 @@ const MAX_QUANTITY = 99;
 // How long the "link copied" tick stays.
 const COPIED_MS = 2000;
 
-const priceFormat = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-
 // Purchase card for a product page: price, size, quantity and flavor, with the
 // "Add to Cart" button under it.
 const AddToCart = ({ product, flavorId, onFlavorChange }: AddToCartProps) => {
   const { name, sizes, flavors, inStock } = product;
+  const addItem = useCartStore((state) => state.addItem);
 
   const [sizeId, setSizeId] = useState(sizes[0].id);
   const [quantity, setQuantity] = useState(1);
@@ -69,7 +70,13 @@ const AddToCart = ({ product, flavorId, onFlavorChange }: AddToCartProps) => {
   };
 
   const handleAddToCart = () => {
-    // TODO: send product.id, size.id, flavorId and quantity to the cart once there is one.
+    addItem({
+      productId: product.id,
+      sizeId: size.id,
+      flavorId,
+      unitPrice: size.price,
+      quantity,
+    });
   };
 
   return (
@@ -99,7 +106,7 @@ const AddToCart = ({ product, flavorId, onFlavorChange }: AddToCartProps) => {
         </div>
 
         <div className="add-to-cart--summary">
-          <span className="add-to-cart--price">{priceFormat.format(size.price)}</span>
+          <span className="add-to-cart--price">{formatPrice(size.price)}</span>
           <span className="add-to-cart--points" title="Points earned">
             <FaCrown size={13} aria-hidden />
             {size.points}

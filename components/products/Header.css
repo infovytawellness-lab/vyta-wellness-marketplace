@@ -3,12 +3,17 @@
 
 /* globals.css styles every <header> (fixed, 40px padding, space-between), so reset those here. */
 .header--container {
-  @apply relative z-50 flex items-center justify-start gap-3 w-full h-16 px-4 py-0 shrink-0 bg-white shadow-sm;
+  @apply relative z-50 flex items-center justify-start gap-3 w-full h-16 px-4 py-0 shrink-0 bg-[#2b2b2b] shadow-sm;
 }
 
 /* A <button>, so reset the globals.css button styles (orange fill, padding, hover fill and scale). */
 .header--logo {
   @apply flex items-center p-0 cursor-pointer bg-transparent shadow-none;
+
+  /* vita-logo.svg is navy, unreadable on the dark header: show it all white. */
+  & img {
+    @apply brightness-0 invert;
+  }
 
   &:hover {
     @apply shadow-none transform-none;
@@ -18,17 +23,22 @@
 /* globals.css styles every <button> (orange background, padding, uppercase, black hover fill
    and scale), so reset those to keep this a plain icon button. */
 .header--menu-button {
-  @apply flex items-center justify-center w-10 h-10 p-0 rounded-md cursor-pointer bg-transparent text-black shadow-none normal-case transition-colors;
+  @apply flex items-center justify-center w-10 h-10 p-0 rounded-md cursor-pointer bg-transparent text-white shadow-none normal-case transition-colors;
 
   &:hover {
-    @apply bg-gray-100 shadow-none transform-none;
+    @apply bg-white/10 shadow-none transform-none;
   }
 }
 
-/* Pushed to the right end of the header. A link when signed out, a <button> (Sign out) when
+/* Sign in / Sign out and the cart, pushed to the right end of the header. */
+.header--actions {
+  @apply flex items-center gap-3 ml-auto;
+}
+
+/* A link when signed out, a <button> (Sign out) when
    signed in, so reset the globals.css button styles (uppercase, shadow, hover scale) too. */
 .header--sign-in {
-  @apply ml-auto px-4 py-2 rounded-lg text-sm font-semibold text-white bg-[#dd5c18] cursor-pointer shadow-none normal-case transition-colors;
+  @apply px-4 py-2 whitespace-nowrap rounded-lg text-sm font-semibold text-white bg-[#dd5c18] cursor-pointer shadow-none normal-case transition-colors;
 
   &:hover {
     @apply bg-black shadow-none transform-none;
