@@ -36,10 +36,8 @@ async function ProductContent({ params }: Pick<ProductPageProps, "params">) {
   const { categoryId, subCategoryId, productId } = await params;
   // 404s for unknown ids, and when the product belongs to a different sub category.
   const subCategory = await findSubCategory(categoryId, subCategoryId);
-  if (!subCategory?.products.some((item) => item.id === productId)) notFound();
-
-  const product = await getProductDetails(productId);
+  const product = subCategory?.products.find((item) => item.id === productId);
   if (!product) notFound();
 
-  return <ProductDetailsView product={product} />;
+  return <ProductDetailsView product={await getProductDetails(product)} />;
 }

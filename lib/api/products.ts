@@ -2,7 +2,7 @@ import { cacheLife } from "next/cache";
 import { apiRequest } from "@/lib/api/client";
 import { API_ROUTES } from "@/lib/constants/api";
 import { productDetails } from "@/lib/data/productDetails";
-import type { Category, SubCategory } from "@/lib/types/categories";
+import type { Category, Product, SubCategory } from "@/lib/types/categories";
 import type { ProductDetails } from "@/lib/types/products";
 
 /**
@@ -31,10 +31,14 @@ export const findSubCategory = async (
   (await findCategory(categoryId))?.subCategories.find((sub) => sub.id === subCategoryId);
 
 /**
- * Details for one product, or undefined when there are none.
+ * Details for one product from the category tree.
  *
- * TODO: request these from the API by productId (apiRequest in ./client). It's async already,
- * so the product page won't need to change how it calls this.
+ * TEMPORARY: the product details API is still in development, so every product gets the same
+ * dummy sizes, prices, flavors, images and video; only its id and name are real.
+ * TODO: request these from the API by product.id (apiRequest in ./client) once it's ready.
  */
-export const getProductDetails = async (productId: string): Promise<ProductDetails | undefined> =>
-  productDetails.find((product) => product.id === productId);
+export const getProductDetails = async ({ id, name }: Product): Promise<ProductDetails> => ({
+  ...(productDetails.find((details) => details.id === id) ?? productDetails[0]),
+  id,
+  name,
+});
