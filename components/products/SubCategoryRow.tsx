@@ -31,7 +31,7 @@ const SubCategoryRow = ({ categoryId, subCategory, headingAs: Heading = "h2" }: 
         <DragScrollList className="subcategory-row--products">
           {subCategory.products.map((product) => (
             <li key={product.id}>
-              <PreviewProductItem product={product} />
+              <PreviewProductItem product={product} href={`${subCategoryHref}/${product.id}`} />
             </li>
           ))}
         </DragScrollList>

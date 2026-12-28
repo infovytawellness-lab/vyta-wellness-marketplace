@@ -1,14 +1,15 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import PreviewProductItem from "@/components/products/PreviewProductItem";
-import { findSubCategory, productCategories } from "@/lib/data/categories";
+import { findSubCategory, getCategoryTree } from "@/lib/api/products";
 import "./SubCategoryPage.css";
 
 type SubCategoryPageProps = PageProps<"/products/[categoryId]/[subCategoryId]">;
 
 // Prerender a page for every sub category, under its own main category.
 export async function generateStaticParams() {
-  return productCategories.flatMap((category) =>
+  const categories = await getCategoryTree();
+  return categories.flatMap((category) =>
     category.subCategories.map((subCategory) => ({
       categoryId: category.id,
       subCategoryId: subCategory.id,
@@ -31,9 +32,8 @@ export default function SubCategoryPage({ params }: SubCategoryPageProps) {
 async function SubCategoryContent({ params }: Pick<SubCategoryPageProps, "params">) {
   const { categoryId, subCategoryId } = await params;
   // 404s for unknown ids, and when the sub category belongs to a different main category.
-  const match = findSubCategory(categoryId, subCategoryId);
-  if (!match) notFound();
-  const { subCategory } = match;
+  const subCategory = await findSubCategory(categoryId, subCategoryId);
+  if (!subCategory) notFound();
 
   return (
     <>
@@ -43,7 +43,10 @@ async function SubCategoryContent({ params }: Pick<SubCategoryPageProps, "params
         <ul className="sub-category-page--grid">
           {subCategory.products.map((product) => (
             <li key={product.id}>
-              <PreviewProductItem product={product} />
+              <PreviewProductItem
+                product={product}
+                href={`/products/${categoryId}/${subCategoryId}/${product.id}`}
+              />
             </li>
           ))}
         </ul>

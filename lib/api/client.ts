@@ -1,4 +1,4 @@
-import { publicEnv } from "@/lib/config/env";
+import { publicEnv, serverEnv } from "@/lib/config/env";
 
 /** How long the browser waits for the API before giving up. */
 const TIMEOUT_MS = 15_000;
@@ -24,8 +24,14 @@ export class ApiError extends Error {
   }
 }
 
-/** Joins the API base URL and an endpoint path, e.g. http://host:port + /api/v1/auth/register. */
-export const apiUrl = (path: string) => `${publicEnv.apiBaseUrl.replace(/\/+$/, "")}${path}`;
+/**
+ * Joins the API base URL and an endpoint path, e.g. http://host:port + /api/v1/auth/register.
+ * Server code uses API_BASE_URL when it's set; the browser always uses NEXT_PUBLIC_API_BASE_URL.
+ */
+export const apiUrl = (path: string) => {
+  const baseUrl = typeof window === "undefined" ? serverEnv.apiBaseUrl : publicEnv.apiBaseUrl;
+  return `${baseUrl.replace(/\/+$/, "")}${path}`;
+};
 
 /** The API's error body. */
 interface ApiErrorBody {
@@ -70,10 +76,12 @@ export const apiRequest = async <TResponse>(
   init: Omit<RequestInit, "body"> & { body?: unknown } = {},
 ): Promise<TResponse> => {
   const { body, headers, ...rest } = init;
+  // Outside the try, so a missing base URL isn't reported as a connection failure.
+  const url = apiUrl(path);
 
   let response: Response;
   try {
-    response = await fetch(apiUrl(path), {
+    response = await fetch(url, {
       ...rest,
       headers: {
         Accept: "application/json",

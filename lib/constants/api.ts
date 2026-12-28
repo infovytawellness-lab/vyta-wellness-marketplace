@@ -13,4 +13,8 @@ export const API_ROUTES = {
     /** Sign in with a provider's ID token, e.g. /api/v1/auth/oauth/google */
     oauth: (provider: OAuthProvider) => `/api/v1/auth/oauth/${provider}`,
   },
+  product: {
+    /** GET: category tree in the storefront format */
+    categoryTree: "/api/v1/categories/tree?format=storefront",
+  },
 } as const;

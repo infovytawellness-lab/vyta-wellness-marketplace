@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { findCategory, productCategories } from "@/lib/data/categories";
+import { findCategory, getCategoryTree } from "@/lib/api/products";
 import SubCategoryRow from "@/components/products/SubCategoryRow";
 import "./CategoryPage.css";
 
 // Prerender a page for every main category. (Cache Components is on, so `dynamicParams`
 // isn't available; unknown ids are handled with notFound() below.)
 export async function generateStaticParams() {
-  return productCategories.map((category) => ({ categoryId: category.id }));
+  const categories = await getCategoryTree();
+  return categories.map((category) => ({ categoryId: category.id }));
 }
 
 // The page itself doesn't read `params`, so it can render instantly on navigation.
@@ -24,7 +25,7 @@ export default function CategoryPage({ params }: PageProps<"/products/[categoryI
 
 async function CategoryContent({ params }: Pick<PageProps<"/products/[categoryId]">, "params">) {
   const { categoryId } = await params;
-  const category = findCategory(categoryId);
+  const category = await findCategory(categoryId);
   if (!category) notFound();
 
   return (

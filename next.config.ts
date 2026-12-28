@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
+  images: {
+    // Product images returned by the API (Cloudflare R2 bucket).
+    remotePatterns: [
+      new URL("https://pub-20541a6625574914add2aee45e8d6bfb.r2.dev/product-images/**"),
+    ],
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

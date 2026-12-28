@@ -5,11 +5,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useSnapshot } from "valtio";
 import { AiOutlineRight } from "react-icons/ai";
 import { productsState } from "@/lib/store/productsStore";
-import type { Category } from "@/lib/types/categories";
 import "./Sidebar.css";
 
 type SidebarProps = {
-  categories: Category[];
+  categories: { id: string; name: string; subCategories: { id: string; name: string }[] }[];
 };
 
 // Closing the sidebar while the link navigates; the slide-out animation plays as the new page loads.
