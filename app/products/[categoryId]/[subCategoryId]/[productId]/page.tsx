@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getProductDetails } from "@/lib/api/products";
-import { findSubCategory, productCategories } from "@/lib/data/categories";
+import { findSubCategory, getCategoryTree, getProductDetails } from "@/lib/api/products";
 import ProductDetailsView from "./ProductDetailsView";
 import "./ProductPage.css";
 
@@ -9,7 +8,8 @@ type ProductPageProps = PageProps<"/products/[categoryId]/[subCategoryId]/[produ
 
 // Prerender a page for every product, under its own sub category.
 export async function generateStaticParams() {
-  return productCategories.flatMap((category) =>
+  const categories = await getCategoryTree();
+  return categories.flatMap((category) =>
     category.subCategories.flatMap((subCategory) =>
       subCategory.products.map((product) => ({
         categoryId: category.id,
@@ -35,8 +35,8 @@ export default function ProductPage({ params }: ProductPageProps) {
 async function ProductContent({ params }: Pick<ProductPageProps, "params">) {
   const { categoryId, subCategoryId, productId } = await params;
   // 404s for unknown ids, and when the product belongs to a different sub category.
-  const match = findSubCategory(categoryId, subCategoryId);
-  if (!match?.subCategory.products.some((item) => item.id === productId)) notFound();
+  const subCategory = await findSubCategory(categoryId, subCategoryId);
+  if (!subCategory?.products.some((item) => item.id === productId)) notFound();
 
   const product = await getProductDetails(productId);
   if (!product) notFound();

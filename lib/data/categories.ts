@@ -1,3 +1,7 @@
+/**
+ * NO LONGER USED. Categories now come from the API: see getCategoryTree(), findCategory() and
+ * findSubCategory() in lib/api/products.ts. This dummy data is kept for reference only.
+ */
 import type { Category, SubCategory } from "@/lib/types/categories";
 
 /** Product categories shown in the products sidebar. Each one has its own page at
