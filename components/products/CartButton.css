@@ -1,12 +1,11 @@
 @reference "../../app/globals.css";
 
-/* No fill: the white cart-logo.svg sits directly on the dark header. Resets the globals.css button styles (orange fill,
-   padding, uppercase, hover fill and scale). */
+/* No fill: the white cart-logo.svg sits directly on the dark header. */
 .cart-button {
-  @apply flex items-center gap-3 h-10 px-3 py-0 rounded-lg text-sm font-bold text-white bg-transparent cursor-pointer shadow-none normal-case transition-colors;
+  @apply flex items-center gap-3 h-10 px-3 rounded-lg text-sm font-bold text-white transition-colors;
 
   &:hover {
-    @apply bg-white/10 shadow-none transform-none;
+    @apply bg-white/10;
   }
 }
 

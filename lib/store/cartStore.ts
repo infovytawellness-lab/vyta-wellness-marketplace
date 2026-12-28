@@ -6,6 +6,15 @@ export type CartItem = {
   sizeId: string;
   /** Undefined when the product has no flavors. */
   flavorId?: string;
+  /** Name, size, flavor and image as shown when it was added, so the cart page can list the
+   *  item without requesting the product again. */
+  name: string;
+  sizeLabel: string;
+  flavorName?: string;
+  /** Undefined when the product has no images. */
+  imgUrl?: string;
+  /** Loyalty points earned for one unit. */
+  unitPoints: number;
   /** Price of one unit in `currency`, as shown when it was added. */
   unitPrice: number;
   /** ISO 4217 code, e.g. "AED". */
@@ -13,15 +22,24 @@ export type CartItem = {
   quantity: number;
 };
 
+/** Most units of one item that can be picked at once. */
+export const MAX_ITEM_QUANTITY = 99;
+
 interface CartState {
   /** One entry per product, size and flavor combination. Kept in localStorage across reloads. */
   items: CartItem[];
   /** Adds the item, or raises the quantity if the same product, size and flavor is in the cart. */
   addItem: (item: CartItem) => void;
+  /** Sets the quantity of an item already in the cart; 0 or less removes it. */
+  setQuantity: (item: CartItem, quantity: number) => void;
 }
 
+/** Identifies a product, size and flavor combination, e.g. as a React key. */
+export const cartItemKey = ({ productId, sizeId, flavorId }: CartItem) =>
+  JSON.stringify([productId, sizeId, flavorId]);
+
 const isSameItem = (a: CartItem, b: CartItem) =>
-  a.productId === b.productId && a.sizeId === b.sizeId && a.flavorId === b.flavorId;
+  cartItemKey(a) === cartItemKey(b);
 
 /** Renders empty on the server and during hydration, then the saved cart, with no mismatch. */
 export const useCartStore = create<CartState>()(
@@ -38,13 +56,22 @@ export const useCartStore = create<CartState>()(
           const updated = { ...item, quantity: existing.quantity + item.quantity };
           return { items: items.map((other) => (other === existing ? updated : other)) };
         }),
+
+      setQuantity: (item, quantity) =>
+        set(({ items }) => ({
+          items:
+            quantity <= 0
+              ? items.filter((other) => !isSameItem(other, item))
+              : items.map((other) => (isSameItem(other, item) ? { ...other, quantity } : other)),
+        })),
     }),
     {
       name: "vyta-cart",
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({ items: state.items }),
-      // Version 0 items had US dollar prices and no currency: start those carts empty.
-      version: 1,
+      // Version 0 items had US dollar prices and no currency, and version 1 items had no name or
+      // image to show on the cart page: start those carts empty.
+      version: 2,
       migrate: () => ({ items: [] }),
     },
   ),

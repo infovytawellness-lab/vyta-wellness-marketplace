@@ -14,7 +14,7 @@ import {
   AiOutlineRight,
 } from "react-icons/ai";
 import { FaCrown } from "react-icons/fa";
-import { useCartStore } from "@/lib/store/cartStore";
+import { MAX_ITEM_QUANTITY, useCartStore } from "@/lib/store/cartStore";
 import type { ProductDetails } from "@/lib/types/products";
 import { formatPrice } from "@/lib/utils/format";
 import DragScrollList from "./DragScrollList";
@@ -27,7 +27,6 @@ type AddToCartProps = {
   onFlavorChange: (flavorId: string) => void;
 };
 
-const MAX_QUANTITY = 99;
 // How long the "link copied" tick stays.
 const COPIED_MS = 2000;
 
@@ -70,10 +69,16 @@ const AddToCart = ({ product, flavorId, onFlavorChange }: AddToCartProps) => {
   };
 
   const handleAddToCart = () => {
+    const flavor = flavors.find((item) => item.id === flavorId);
     addItem({
       productId: product.id,
       sizeId: size.id,
       flavorId,
+      name,
+      sizeLabel: size.label,
+      flavorName: flavor?.name,
+      imgUrl: (flavor?.gallery ?? product.gallery)?.[0]?.url,
+      unitPoints: size.points,
       unitPrice: size.price,
       currency,
       quantity,
@@ -150,7 +155,7 @@ const AddToCart = ({ product, flavorId, onFlavorChange }: AddToCartProps) => {
               type="button"
               className="add-to-cart--step"
               onClick={() => setQuantity(quantity + 1)}
-              disabled={quantity >= MAX_QUANTITY}
+              disabled={quantity >= MAX_ITEM_QUANTITY}
               aria-label="Increase quantity"
             >
               <AiOutlinePlus size={12} aria-hidden />
