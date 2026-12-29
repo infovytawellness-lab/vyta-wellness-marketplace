@@ -45,3 +45,22 @@ export type ProductDetails = {
   /** Promotional video (16:9), shown after the gallery images. */
   video?: ProductVideo;
 };
+
+export type VytaProductFlavor = {
+  id: string;
+  name: string;
+  /** Hex color of the flavor's picker circle, the backdrop and the buttons. Unique per product. */
+  color: string;
+  /** Label texture for the 3D model. */
+  textureUrl: string;
+  /** Square product image of this flavor, e.g. on the cart page. */
+  posterUrl: string;
+};
+
+/** A Vyta product shown as a 3D model. */
+export type VytaProduct = Pick<ProductDetails, "id" | "name" | "inStock" | "currency" | "sizes"> & {
+  /** GLB file, shared by every flavor. */
+  modelUrl: string;
+  /** At least one; the first is preselected. */
+  flavors: VytaProductFlavor[];
+};

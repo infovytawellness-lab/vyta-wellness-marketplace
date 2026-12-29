@@ -9,10 +9,11 @@ import {
 } from '@react-three/drei';
 import { useEffect, useRef, useState } from "react";
 import { useSnapshot } from "valtio";
-import { state } from "@/lib/store/homeStore";
+import { homeProduct, state } from "@/lib/store/homeStore";
 
-//Get vitaProductUrl
-const bottleModelUrl = state.vitaProductUrl;
+// Model and label textures (one per flavour, in the same order) from the product data
+const bottleModelUrl = homeProduct.modelUrl;
+const flavourTextureUrls = homeProduct.flavors.map((flavor) => flavor.textureUrl);
 
 // Shape of the bottle GLB: one mesh "Bottle_lowres" with one material "M_Bottle".
 type GLTFResult = GLTF & {
@@ -51,7 +52,8 @@ const smoothstep = (a: number, b: number, x: number) => {
 };
 
 // Picked the correct texture related to the current color
-const targetFlavourIndex = () => Math.max(0, state.colors.indexOf(state.curBackdropColor));
+const targetFlavourIndex = () =>
+  Math.max(0, homeProduct.flavors.findIndex((flavor) => flavor.color === state.curBackdropColor));
 
 // Sets a material's opacity.
 const setOpacity = (material: THREE.Material, opacity: number, transparent: boolean) => {
@@ -68,7 +70,7 @@ const VitaPeachBottle = (props: ThreeElements["mesh"]) => {
     const { nodes, materials } = useGLTF(bottleModelUrl) as unknown as GLTFResult;
 
     // Load product all textures into an array
-    const flavourTextures = useTexture([...state.vitaProductTextures], (textures) => {
+    const flavourTextures = useTexture(flavourTextureUrls, (textures) => {
       textures.forEach((texture) => {
         if (texture.flipY === false && texture.colorSpace === THREE.SRGBColorSpace) return; // already set up
         texture.flipY = false;
@@ -235,6 +237,6 @@ const VitaPeachBottle = (props: ThreeElements["mesh"]) => {
 // Start downloading the bottle model and all flavour textures as soon as this module loads,
 // before the component renders.
 useGLTF.preload(bottleModelUrl);
-useTexture.preload([...state.vitaProductTextures]);
+useTexture.preload(flavourTextureUrls);
 
 export default VitaPeachBottle

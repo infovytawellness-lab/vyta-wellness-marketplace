@@ -348,6 +348,18 @@
   }
 }
 
+/* ADD TO CART button: looks like GO BACK (.exit in globals.css), but at the bottom right */
+.exit.add-to-cart--home {
+  top: auto;
+  bottom: 40px;
+
+  /* Undo the small ".customizer span" text so the label matches GO BACK */
+  span {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+}
+
 .header--logo {
   width: 110px;
   height: auto;
