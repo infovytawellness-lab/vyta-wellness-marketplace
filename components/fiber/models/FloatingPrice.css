@@ -1,0 +1,140 @@
+@reference "../../../app/globals.css";
+
+/* --price-x: left / right (0 = center, -0.5 = left edge)
+   --price-y: up / down (0 = center, 0.5 = top edge)
+   --price-scale: size (1 = normal, 1.2 = 20% bigger)
+   --price-color: color of the front
+   --price-width / --price-height: most of the screen the price may fill at scale 1 */
+
+.home-camera {
+  /* Phones (below 640px): the price is above the bottle */
+  --price-x: 0;
+  --price-y: 0.3;
+  --price-scale: 1;
+  --price-color: #111111;
+  --price-width: 0.58;
+  --price-height: 0.06;
+
+   /* Short phones (e.g. iPhone SE) */
+   @media (height < 800px) {
+    --price-x: 0;
+    --price-y: 0.28;
+    --price-width: 0.5;
+    --price-height: 0.06;
+   }
+
+   @media (height < 700px) {
+    --price-x: 0;
+    --price-y: 0.28;
+    --price-width: 0.3;
+    --price-height: 0.06;
+   }
+
+  /* Large phones / small tablets (sm: 640px - 767px) */
+  @variant sm {
+    --price-x: 0;
+    --price-y: 0.3;
+    --price-scale: 1;
+    --price-width: 0.58;
+    --price-height: 0.06;
+
+    /* Short phones (e.g. iPhone SE) */
+   @media (height < 800px) {
+    --price-x: 0;
+    --price-y: 0.3;
+    --price-width: 0.46;
+    --price-height: 0.06;
+   }
+
+   @media (height < 700px) {
+    --price-x: 0;
+    --price-y: 0.3;
+    --price-width: 0.34;
+    --price-height: 0.06;
+   }
+
+  }
+
+  /* Tablets (md: 768px - 1023px) */
+  @variant md {
+    --price-x: 0;
+    --price-y: 0.32;
+    --price-scale: 1;
+    --price-width: 0.58;
+    --price-height: 0.06;
+
+    /* Short phones (e.g. iPhone SE) */
+   @media (height < 800px) {
+    --price-x: 0;
+    --price-y: 0.32;
+    --price-scale: 1;
+    --price-width: 0.38;
+    --price-height: 0.06;
+   }
+
+   @media (height < 700px) {
+    --price-x: 0;
+    --price-y: 0.32;
+    --price-scale: 1;
+    --price-width: 0.28;
+    --price-height: 0.06;
+   }
+
+  }
+
+   
+  /* Small laptops (lg: 1024px - 1279px): the price moves to the left of the bottle */
+  @variant lg {
+    --price-x: 0;
+    --price-y: 0.35;
+    --price-scale: 1;
+    --price-width: 0.4;
+    --price-height: 0.16;
+
+  /* Short phones (e.g. iPhone SE) */
+  @media (height < 800px) {
+    --price-x: 0;
+    --price-y: 0.38;
+    --price-scale: 1;
+    --price-width: 0.3;
+    --price-height: 0.16;
+  }
+
+  @media (height < 700px) {
+    --price-x: 0;
+    --price-y: 0.38;
+    --price-scale: 1;
+    --price-width: 0.25;
+    --price-height: 0.16;
+  }
+
+  }
+
+  /* Desktops (xl: 1280px and up) */
+  @variant xl {
+    --price-x: -0.3;
+    --price-y: 0;
+    --price-scale: 1;
+    --price-width: 0.34;
+    --price-height: 0.16;
+
+
+  /* Short phones (e.g. iPhone SE) */
+  @media (height < 800px) {
+    --price-x: -0.3;
+    --price-y: 0;
+    --price-width: 0.28;
+    --price-height: 0.16;
+  }
+
+  @media (height < 700px) {
+    --price-x: -0.3;
+    --price-y: 0;
+    --price-width: 0.23;
+    --price-height: 0.16;
+  }
+
+  }
+
+  
+}
