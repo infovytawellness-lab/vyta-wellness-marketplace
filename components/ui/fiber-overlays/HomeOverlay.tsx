@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { AiOutlineArrowLeft, AiOutlineCheck, AiOutlineShopping, AiOutlineShoppingCart } from 'react-icons/ai';
 import { useSnapshot } from 'valtio';
+import CartButton from "@/components/products/CartButton";
 import { useCartStore } from "@/lib/store/cartStore";
 import { homeProduct, state } from "@/lib/store/homeStore";
 import "./HomeOverlay.css";
@@ -43,11 +44,13 @@ export const HomeOverlay = () => {
           priority
           className="header--logo"
         />
+        {/* The overlay ignores the pointer, so turn it back on for the cart link. */}
         <motion.div
+           style={{ pointerEvents: "auto" }}
            animate={{ x: snap.intro ? 0 : -200, opacity: snap.intro ? 1 : 1 }}
            transition={transition}
           >
-        <AiOutlineShopping size="3em" />
+        <CartButton tone="dark" />
         </motion.div>
        </motion.header>
        <AnimatePresence>

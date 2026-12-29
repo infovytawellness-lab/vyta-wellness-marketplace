@@ -9,6 +9,21 @@
   }
 }
 
+/* For light pages, e.g. the home page. */
+.cart-button-dark {
+  /* Less padding on phones, so the larger icon fits between the logo and GO BACK. */
+  @apply px-2 text-black sm:px-3;
+
+  &:hover {
+    @apply bg-transparent;
+  }
+
+  /* cart-logo.svg is white: show it black, and a bit larger than in the products header (24px). */
+  & img {
+    @apply w-[40px] h-auto brightness-0;
+  }
+}
+
 .cart-button--icon {
   @apply relative shrink-0;
 }
@@ -20,5 +35,12 @@
 
 /* No room for it beside the logo and Sign in on phones; the badge still shows the count. */
 .cart-button--total {
-  @apply hidden sm:inline tabular-nums;
+  @apply hidden items-center sm:inline-flex tabular-nums;
+}
+
+/* UAE dirham symbol. A mask filled with the text color, so it's white or black with the total.
+   The negative margins trim the empty space around the symbol inside the svg. */
+.cart-button--dirham {
+  @apply shrink-0 size-5 -ml-[3px] mr-px bg-current;
+  mask: url("/svg/uae-dirham.svg") center / contain no-repeat;
 }
