@@ -8,7 +8,6 @@ import { useSnapshot } from 'valtio';
 import CartButton from "@/components/products/CartButton";
 import { useCartStore } from "@/lib/store/cartStore";
 import { homeProduct, state } from "@/lib/store/homeStore";
-import { formatPrice } from "@/lib/utils/format";
 import "./HomeOverlay.css";
 
 
@@ -155,8 +154,6 @@ const VitaProductSelection = () => {
 
   return (
     <div className="customizer">
-        {/* The visible price is drawn in the 3D canvas (FloatingPrice), which screen readers can't read */}
-        <p className="sr-only">Price: {formatPrice(homeProduct.sizes[0].price, homeProduct.currency)}</p>
         <div className="color-options">
           {homeProduct.flavors.map(({ id, color }) => (
             <div
