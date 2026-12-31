@@ -2,12 +2,14 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { AiOutlineArrowLeft, AiOutlineCheck, AiOutlineShopping, AiOutlineShoppingCart } from 'react-icons/ai';
+import { AiOutlineArrowLeft, AiOutlineArrowRight, AiOutlineCheck, AiOutlineShopping, AiOutlineShoppingCart } from 'react-icons/ai';
 import { useSnapshot } from 'valtio';
 import { FlavorStory } from "@/components/home/FlavorStory";
 import AccountButton from "@/components/products/AccountButton";
 import CartButton from "@/components/products/CartButton";
+import { ROUTES } from "@/lib/constants/routes";
 import { useCartStore } from "@/lib/store/cartStore";
 import { homeProduct, state } from "@/lib/store/homeStore";
 import "./HomeOverlay.css";
@@ -210,15 +212,20 @@ const VitaProductSelection = () => {
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          className="exit add-to-cart--home"
-          style={{ background: snap.curBackdropColor }}
-          onClick={handleAddToCart}
-        >
-          <span aria-live="polite">{isAdded ? "ADDED TO CART" : "ADD TO CART"}</span>
-          {isAdded ? <AiOutlineCheck size="1.3em" /> : <AiOutlineShoppingCart size="1.3em" />}
-        </button>
+        <div className="home-actions" style={{ "--flavor-color": snap.curBackdropColor } as CSSProperties}>
+          <button
+            type="button"
+            className="exit add-to-cart--home"
+            style={{ background: snap.curBackdropColor }}
+            onClick={handleAddToCart}
+          >
+            <span aria-live="polite">{isAdded ? "ADDED TO CART" : "ADD TO CART"}</span>
+            {isAdded ? <AiOutlineCheck size="1.3em" /> : <AiOutlineShoppingCart size="1.3em" />}
+          </button>
+          <Link href={ROUTES.products} className="go-products--home">
+            GO PRODUCTS <AiOutlineArrowRight size="1.3em" aria-hidden />
+          </Link>
+        </div>
     </div>
   )
 }
