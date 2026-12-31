@@ -22,6 +22,8 @@ export const HomeVideo = () => {
   const selectedId = (flavors.find(({ color }) => color === curBackdropColor) ?? flavors[0]).id;
   // The video on screen. Stays on the previous flavour until the selected one is ready.
   const [visibleId, setVisibleId] = useState<string | null>(null);
+  // True once a video has loaded enough to play to the end without stopping.
+  const [canLoadOthers, setCanLoadOthers] = useState(false);
   const videosRef = useRef(new Map<string, HTMLVideoElement>());
 
   useEffect(() => {
@@ -77,8 +79,10 @@ export const HomeVideo = () => {
             }}
             src={videoUrl}
             className={id === visibleId ? "is-visible" : undefined}
-            // The other flavours download once the first one is on screen.
-            preload={id === selectedId || visibleId ? "auto" : "none"}
+            // The other flavours download in the background, after the selected one, so they
+            // don't slow it down.
+            preload={id === selectedId || id === visibleId || canLoadOthers ? "auto" : "none"}
+            onCanPlayThrough={() => setCanLoadOthers(true)}
             loop
             muted
             playsInline
