@@ -350,6 +350,18 @@
   }
 }
 
+/* Home page buttons (SHOP NOW, GO BACK, ADD TO CART): black text, white on the black hover fill */
+.shop--button,
+.exit {
+  color: black;
+  /* Undo the dark shadow from .section--container, it blurs black text. */
+  text-shadow: none;
+
+  &:hover {
+    color: white;
+  }
+}
+
 /* ADD TO CART button: looks like GO BACK (.exit in globals.css), but at the bottom right */
 .exit.add-to-cart--home {
   top: auto;
