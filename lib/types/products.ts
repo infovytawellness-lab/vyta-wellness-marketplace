@@ -51,6 +51,10 @@ export type VytaProductFlavor = {
   name: string;
   /** Hex color of the home page buttons and the selected flavor. Unique per product. */
   color: string;
+  /** Short line under the flavor's name on the home page. */
+  tagline: string;
+  /** One or two sentences about the flavor on the home page. */
+  description: string;
   /** Square transparent picture in the home page's flavor picker. */
   spriteUrl: string;
   /** Square product image of this flavor, e.g. on the cart page. */

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { AiOutlineArrowLeft, AiOutlineCheck, AiOutlineShopping, AiOutlineShoppingCart } from 'react-icons/ai';
 import { useSnapshot } from 'valtio';
+import { FlavorStory } from "@/components/home/FlavorStory";
 import CartButton from "@/components/products/CartButton";
 import { useCartStore } from "@/lib/store/cartStore";
 import { homeProduct, state } from "@/lib/store/homeStore";
@@ -29,6 +30,8 @@ export const HomeOverlay = () => {
         width: "100%",
         height: "100%",
         pointerEvents: "none",
+        // The dust of FlavorStory starts off screen: without this, phones make the page wider.
+        overflow: "clip",
       }}>
        <motion.header
               className="header--container"
@@ -173,8 +176,13 @@ const VitaProductSelection = () => {
     setIsAdded(true);
   };
 
+  const selected = homeProduct.flavors.find(({ color }) => color === snap.curBackdropColor) ?? homeProduct.flavors[0];
+
   return (
     <div className="customizer">
+        <AnimatePresence>
+          <FlavorStory key={selected.id} flavor={selected} />
+        </AnimatePresence>
         <div className="flavor-options" role="group" aria-label="Flavour">
           {homeProduct.flavors.map(({ id, name, color, spriteUrl }) => (
             <button
