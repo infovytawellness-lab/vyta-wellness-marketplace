@@ -370,6 +370,13 @@
   gap: clamp(12px, 3vw, 40px);
 }
 
+/* Account and cart icons, closer to each other than to GO BACK */
+.header--shop-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(0px, 1vw, 12px);
+}
+
 /* GO BACK button: placed by the header instead of .exit in globals.css */
 .exit.go-back--home {
   position: static;
@@ -523,6 +530,9 @@
 }
 
 .header--container {
+  /* Over the page content, so the account menu opens on top of the heading. */
+  z-index: 10;
+
   /* Header bar (logo + shop icon). For each screen size: the padding sets the space
      around the header. Layout (flex, fixed, space-between) comes from "header" in globals.css. */
 

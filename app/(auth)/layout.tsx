@@ -39,9 +39,11 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               <Image src="/svg/vita-logo.svg" alt="Vyta logo" width={140} height={46} priority />
             </Link>
             <AuthCard />
-            {children}
           </main>
         </GuestOnlyGuard>
+        {/* The pages are empty. Outside the guard, which renders nothing on the server: Next.js
+            reports an error in development for a page that is never rendered. */}
+        {children}
       </body>
     </html>
   );

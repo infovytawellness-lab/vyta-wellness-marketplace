@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AiOutlineArrowLeft, AiOutlineCheck, AiOutlineShopping, AiOutlineShoppingCart } from 'react-icons/ai';
 import { useSnapshot } from 'valtio';
 import { FlavorStory } from "@/components/home/FlavorStory";
+import AccountButton from "@/components/products/AccountButton";
 import CartButton from "@/components/products/CartButton";
 import { useCartStore } from "@/lib/store/cartStore";
 import { homeProduct, state } from "@/lib/store/homeStore";
@@ -49,8 +50,14 @@ export const HomeOverlay = () => {
         />
         <div className="header--actions">
           {/* Slides aside when GO BACK appears. The overlay ignores the pointer, so turn it
-              back on for the cart link. */}
-          <motion.div layout="position" style={{ pointerEvents: "auto" }} transition={transition}>
+              back on for the account and cart buttons. */}
+          <motion.div
+            layout="position"
+            className="header--shop-actions"
+            style={{ pointerEvents: "auto", "--flavor-color": snap.curBackdropColor } as CSSProperties}
+            transition={transition}
+          >
+            <AccountButton size="large" />
             <CartButton size="large" />
           </motion.div>
           <AnimatePresence mode="popLayout" initial={false}>

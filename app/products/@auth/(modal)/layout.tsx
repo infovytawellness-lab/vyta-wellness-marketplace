@@ -7,11 +7,15 @@ import { GuestOnlyGuard } from "@/components/guards/GuestOnlyGuard";
 // Signed-in users never see it: the guard closes it.
 export default function AuthModalLayout({ children }: { children: React.ReactNode }) {
   return (
-    <GuestOnlyGuard inModal>
-      <AuthModal>
-        <AuthCard />
-        {children}
-      </AuthModal>
-    </GuestOnlyGuard>
+    <>
+      <GuestOnlyGuard inModal>
+        <AuthModal>
+          <AuthCard />
+        </AuthModal>
+      </GuestOnlyGuard>
+      {/* The pages are empty. Outside the guard, which renders nothing on the server: Next.js
+          reports an error in development for a page that is never rendered. */}
+      {children}
+    </>
   );
 }

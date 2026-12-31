@@ -9,7 +9,7 @@ export const ROUTES = {
   intro: "/intro",
   products: "/products",
   cart: "/products/cart",
-  profile: "/products/profile",
+  profile: "/profile",
   signIn: "/sign-in",
   signUp: "/sign-up",
 } as const;

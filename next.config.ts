@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
       new URL("https://pub-20541a6625574914add2aee45e8d6bfb.r2.dev/product-images/**"),
     ],
   },
+  // The home page lives in app/(home)/home: see the layout there for why.
+  rewrites: async () => ({
+    beforeFiles: [{ source: "/", destination: "/home" }],
+    afterFiles: [],
+    fallback: [],
+  }),
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

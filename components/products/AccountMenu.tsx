@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
+import { useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ROUTES } from "@/lib/constants/routes";
 import "./AccountMenu.css";
 
 type AccountMenuProps = {
+  /** The picture in the button. */
+  icon: ReactNode;
   onSignOut: () => void;
 };
 
 // Account icon of a signed-in user, with a small dropdown: Profile and Sign out. Closes on
 // Escape, on a click outside, and when keyboard focus leaves it.
-const AccountMenu = ({ onSignOut }: AccountMenuProps) => {
+const AccountMenu = ({ icon, onSignOut }: AccountMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -50,16 +52,14 @@ const AccountMenu = ({ onSignOut }: AccountMenuProps) => {
       <button
         ref={triggerRef}
         type="button"
-        className="header--account"
+        className="account-button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Account, signed in"
         title="Account"
         aria-expanded={isOpen}
         aria-controls={panelId}
       >
-        <span className="account-menu--icon">
-          <Image src="/svg/account-logo.svg" alt="" width={24} height={24} />
-        </span>
+        <span className="account-menu--icon">{icon}</span>
       </button>
 
       {isOpen && (
