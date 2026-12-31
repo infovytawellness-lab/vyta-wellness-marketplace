@@ -1,10 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { AiOutlineArrowLeft, AiOutlineShopping } from 'react-icons/ai';
+import { AiOutlineArrowLeft, AiOutlineCheck, AiOutlineShopping, AiOutlineShoppingCart } from 'react-icons/ai';
 import { useSnapshot } from 'valtio';
-import { state } from "@/lib/store/homeStore";
+import CartButton from "@/components/products/CartButton";
+import { useCartStore } from "@/lib/store/cartStore";
+import { homeProduct, state } from "@/lib/store/homeStore";
 import "./HomeOverlay.css";
 
 
@@ -41,11 +44,13 @@ export const HomeOverlay = () => {
           priority
           className="header--logo"
         />
+        {/* The overlay ignores the pointer, so turn it back on for the cart link. */}
         <motion.div
+           style={{ pointerEvents: "auto" }}
            animate={{ x: snap.intro ? 0 : -200, opacity: snap.intro ? 1 : 1 }}
            transition={transition}
           >
-        <AiOutlineShopping size="3em" />
+        <CartButton tone="dark" />
         </motion.div>
        </motion.header>
        <AnimatePresence>
@@ -112,22 +117,54 @@ export const HomeOverlay = () => {
   )
 }
 
+// How long the "added to cart" confirmation stays.
+const ADDED_MS = 2000;
+
 const VitaProductSelection = () => {
   const snap = useSnapshot(state);
+  const addItem = useCartStore((cart) => cart.addItem);
+  const [isAdded, setIsAdded] = useState(false);
+
+  useEffect(() => {
+    if (!isAdded) return;
+    const timer = setTimeout(() => setIsAdded(false), ADDED_MS);
+    return () => clearTimeout(timer);
+  }, [isAdded]);
+
+  // Adds one bottle in the flavour that's currently selected.
+  const handleAddToCart = () => {
+    const { id, name, sizes, currency, flavors } = homeProduct;
+    const size = sizes[0];
+    const flavor = flavors.find((item) => item.color === state.curBackdropColor) ?? flavors[0];
+    addItem({
+      productId: id,
+      sizeId: size.id,
+      flavorId: flavor.id,
+      name,
+      sizeLabel: size.label,
+      flavorName: flavor.name,
+      imgUrl: flavor.posterUrl,
+      unitPoints: size.points,
+      unitPrice: size.price,
+      currency,
+      quantity: 1,
+    });
+    setIsAdded(true);
+  };
 
   return (
     <div className="customizer">
         <div className="color-options">
-          {snap.colors.map((color) => (
+          {homeProduct.flavors.map(({ id, color }) => (
             <div
-              key={color}
+              key={id}
               className={`circle`}
               style={{ background: color, pointerEvents: "auto" }}
               onClick={() => {
                 // Clicking the flavour that's already selected does nothing (no spin, no swap).
                 if (color === state.curBackdropColor) return;
                 // New flavour: update the backdrop color (also tells VitaPeachBottle which label texture
-                // to show, because colors[i] matches vitaProductTextures[i]) and bump spinTrigger so the
+                // to show, by finding the flavour with this color) and bump spinTrigger so the
                 // bottle plays its spin -> fade out -> swap texture -> fade in animation.
                 state.curBackdropColor = color;
                 state.spinTrigger++;
@@ -142,6 +179,15 @@ const VitaProductSelection = () => {
         >
           GO BACK
           <AiOutlineArrowLeft size="1.3em" />
+        </button>
+        <button
+          type="button"
+          className="exit add-to-cart--home"
+          style={{ background: snap.curBackdropColor }}
+          onClick={handleAddToCart}
+        >
+          <span aria-live="polite">{isAdded ? "ADDED TO CART" : "ADD TO CART"}</span>
+          {isAdded ? <AiOutlineCheck size="1.3em" /> : <AiOutlineShoppingCart size="1.3em" />}
         </button>
     </div>
   )

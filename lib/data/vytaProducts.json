@@ -1,0 +1,33 @@
+[
+  {
+    "id": "clear-whey-protein-isolate",
+    "name": "Clear Whey Protein Isolate",
+    "currency": "AED",
+    "inStock": true,
+    "modelUrl": "/models/LargeBottle_Peach.glb",
+    "sizes": [{ "id": "1360g", "label": "1.36 kg", "price": 10000, "points": 275 }],
+    "flavors": [
+      {
+        "id": "peach",
+        "name": "Peach",
+        "color": "#dd936c",
+        "textureUrl": "/textures/LargeBottle_Color_Peach.png",
+        "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/peach/poster.webp"
+      },
+      {
+        "id": "green-apple",
+        "name": "Green Apple",
+        "color": "#9eb65b",
+        "textureUrl": "/textures/LargeBottle_Color_GreenApple.png",
+        "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/green-apple/poster.webp"
+      },
+      {
+        "id": "watermelon-mint",
+        "name": "Watermelon Mint",
+        "color": "#fa747a",
+        "textureUrl": "/textures/LargeBottle_Color_Watermelon.png",
+        "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/watermelon-mint/poster.webp"
+      }
+    ]
+  }
+]
