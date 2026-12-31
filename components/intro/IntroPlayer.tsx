@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { VideoOverlay } from "@/components/ui/video-overlays/VideoOverlay";
 import { ROUTES } from "@/lib/constants/routes";
+import { homeProduct } from "@/lib/store/homeStore";
 
 /** Intro video hosted on Cloudflare R2 (supports HTTP Range, so it streams progressively). */
 const INTRO_VIDEO_URL =
@@ -17,6 +18,8 @@ export function IntroPlayer() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isBuffering, setIsBuffering] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // True once the intro can play to the end without stopping.
+  const [canPreloadHome, setCanPreloadHome] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -58,9 +61,12 @@ export function IntroPlayer() {
     video.addEventListener("playing", stopBuffering);
     video.addEventListener("seeked", stopBuffering);
     video.addEventListener("error", onError);
+    const onCanPlayThrough = () => setCanPreloadHome(true);
+    video.addEventListener("canplaythrough", onCanPlayThrough);
 
     // The video may already be ready if it loaded before this effect ran.
     if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) onCanPlay();
+    if (video.readyState === HTMLMediaElement.HAVE_ENOUGH_DATA) onCanPlayThrough();
 
     return () => {
       clearTimeout(spinnerTimer);
@@ -71,6 +77,7 @@ export function IntroPlayer() {
       video.removeEventListener("playing", stopBuffering);
       video.removeEventListener("seeked", stopBuffering);
       video.removeEventListener("error", onError);
+      video.removeEventListener("canplaythrough", onCanPlayThrough);
     };
   }, []);
 
@@ -86,6 +93,11 @@ export function IntroPlayer() {
           onAction={() => router.push(ROUTES.home)}
         />
       </div>
+      {/* Never shown or played: downloads the home page's first video in the background, so
+          it's ready (in the browser cache) when the user clicks EXPLORE. */}
+      {canPreloadHome && (
+        <video hidden muted playsInline preload="auto" src={homeProduct.flavors[0].videoUrl} />
+      )}
     </main>
   );
 }

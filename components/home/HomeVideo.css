@@ -1,0 +1,67 @@
+/* Black like the left side of the videos, so the frame blends into the page. */
+.home-video {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  /* Makes 100cqw / 100cqh below the width / height of this element. */
+  container-type: size;
+}
+
+/* The 16:9 video, always against the right side, where the product is.
+   Wide screens: full height, with black to the left of it.
+   Narrow screens: the empty left part of the video is cut off.
+   Portrait screens: smaller than the full height, so the product still fits the width. */
+.home-video--frame {
+  --frame-height: min(100cqh, 120cqw);
+  --frame-width: calc(var(--frame-height) * 16 / 9);
+
+  position: absolute;
+  top: 50%;
+  /* The more of the video is cut off, the further it moves right (up to 10% of its width),
+     to keep the product clear of the heading. */
+  right: calc(-1 * clamp(0px, (var(--frame-width) - 100cqw) * 0.25, var(--frame-width) * 0.1));
+  width: var(--frame-width);
+  height: var(--frame-height);
+  transform: translateY(-50%);
+  isolation: isolate;
+}
+
+.home-video--frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s linear;
+  /* Adds the two videos up while they cross-fade, so the picture doesn't get darker halfway. */
+  mix-blend-mode: plus-lighter;
+}
+
+.home-video--frame video.is-visible {
+  opacity: 1;
+}
+
+/* Portrait tablets: smaller and higher, so the product stays clear of the larger text. */
+@container (aspect-ratio < 5 / 6) and (width >= 768px) {
+  .home-video--frame {
+    --frame-height: 100cqw;
+    top: 42%;
+  }
+}
+
+/* Wider than the video: fade its left edge into the black. */
+@container (aspect-ratio > 16 / 9) {
+  .home-video--frame {
+    mask-image: linear-gradient(to right, transparent, #000 15%);
+  }
+}
+
+/* Video shorter than the screen: fade its top and bottom edges into the black. */
+@container (aspect-ratio < 5 / 6) {
+  .home-video--frame {
+    mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+  }
+}

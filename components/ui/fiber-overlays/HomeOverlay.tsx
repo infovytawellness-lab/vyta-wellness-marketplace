@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { AiOutlineArrowLeft, AiOutlineCheck, AiOutlineShopping, AiOutlineShoppingCart } from 'react-icons/ai';
 import { useSnapshot } from 'valtio';
+import { FlavorStory } from "@/components/home/FlavorStory";
 import CartButton from "@/components/products/CartButton";
 import { useCartStore } from "@/lib/store/cartStore";
 import { homeProduct, state } from "@/lib/store/homeStore";
@@ -29,6 +30,8 @@ export const HomeOverlay = () => {
         width: "100%",
         height: "100%",
         pointerEvents: "none",
+        // The dust of FlavorStory starts off screen: without this, phones make the page wider.
+        overflow: "clip",
       }}>
        <motion.header
               className="header--container"
@@ -44,14 +47,35 @@ export const HomeOverlay = () => {
           priority
           className="header--logo"
         />
-        {/* The overlay ignores the pointer, so turn it back on for the cart link. */}
-        <motion.div
-           style={{ pointerEvents: "auto" }}
-           animate={{ x: snap.intro ? 0 : -200, opacity: snap.intro ? 1 : 1 }}
-           transition={transition}
-          >
-        <CartButton tone="dark" />
-        </motion.div>
+        <div className="header--actions">
+          {/* Slides aside when GO BACK appears. The overlay ignores the pointer, so turn it
+              back on for the cart link. */}
+          <motion.div layout="position" style={{ pointerEvents: "auto" }} transition={transition}>
+            <CartButton size="large" />
+          </motion.div>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {!snap.intro && (
+              <motion.div
+                key="go-back"
+                initial={{ x: 100, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: 100, opacity: 0 }}
+                transition={transition}
+              >
+                <button
+                  type="button"
+                  className="exit go-back--home"
+                  style={{ background: snap.curBackdropColor }}
+                  aria-label="Go back"
+                  onClick={() => (state.intro = true)}
+                >
+                  <span>GO BACK</span>
+                  <AiOutlineArrowLeft size="1.3em" />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
        </motion.header>
        <AnimatePresence>
           {snap.intro ? (
@@ -152,34 +176,33 @@ const VitaProductSelection = () => {
     setIsAdded(true);
   };
 
+  const selected = homeProduct.flavors.find(({ color }) => color === snap.curBackdropColor) ?? homeProduct.flavors[0];
+
   return (
     <div className="customizer">
-        <div className="color-options">
-          {homeProduct.flavors.map(({ id, color }) => (
-            <div
+        <AnimatePresence>
+          <FlavorStory key={selected.id} flavor={selected} />
+        </AnimatePresence>
+        <div className="flavor-options" role="group" aria-label="Flavour">
+          {homeProduct.flavors.map(({ id, name, color, spriteUrl }) => (
+            <button
               key={id}
-              className={`circle`}
-              style={{ background: color, pointerEvents: "auto" }}
+              type="button"
+              className="flavor-option"
+              style={{ "--flavor-color": color } as CSSProperties}
+              aria-pressed={color === snap.curBackdropColor}
               onClick={() => {
-                // Clicking the flavour that's already selected does nothing (no spin, no swap).
+                // Clicking the flavour that's already selected does nothing.
                 if (color === state.curBackdropColor) return;
-                // New flavour: update the backdrop color (also tells VitaPeachBottle which label texture
-                // to show, by finding the flavour with this color) and bump spinTrigger so the
-                // bottle plays its spin -> fade out -> swap texture -> fade in animation.
+                // New flavour: HomeVideo finds the flavour with this color and cross-fades to its video.
                 state.curBackdropColor = color;
-                state.spinTrigger++;
               }}
-            ></div>
+            >
+              <Image src={spriteUrl} alt="" width={128} height={128} className="flavor-option--sprite" />
+              <span>{name}</span>
+            </button>
           ))}
         </div>
-        <button
-          className="exit"
-          style={{ background: snap.curBackdropColor }}
-          onClick={() => (state.intro = true)}
-        >
-          GO BACK
-          <AiOutlineArrowLeft size="1.3em" />
-        </button>
         <button
           type="button"
           className="exit add-to-cart--home"

@@ -13,15 +13,15 @@ import { formatAmount, formatPrice } from "@/lib/utils/format";
 import "./CartButton.css";
 
 type CartButtonProps = {
-  /** "dark" is a black icon and total for light pages, with no hover background. */
-  tone?: "light" | "dark";
+  /** "large" is a bigger icon with no hover background, for the home page. */
+  size?: "default" | "large";
 };
 
 const MAX_BADGE_COUNT = 99;
 
 // Cart icon with the number of units in a badge, and the cart total beside it. Only the icon
 // while the cart is empty. Opens the cart page.
-const CartButton = ({ tone = "light" }: CartButtonProps) => {
+const CartButton = ({ size = "default" }: CartButtonProps) => {
   const count = useCartStore(selectCartCount);
   const amount = useCartStore(selectCartTotal);
   const currency = useCartStore(selectCartCurrency);
@@ -31,7 +31,7 @@ const CartButton = ({ tone = "light" }: CartButtonProps) => {
   return (
     <Link
       href={ROUTES.cart}
-      className={`cart-button ${tone === "dark" ? "cart-button-dark" : ""}`}
+      className={`cart-button ${size === "large" ? "cart-button-large" : ""}`}
       aria-label={
         isEmpty ? "Cart, empty" : `Cart, ${count} ${count === 1 ? "item" : "items"}, ${total}`
       }

@@ -3,6 +3,8 @@
 
 .section--container {
   @apply self-stretch mt-[5vh] ml-[5vw];
+  /* Keeps the text readable where it overlaps the video. */
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.6);
 
   &.hidden {
     @apply invisible opacity-0 pointer-events-none;
@@ -15,7 +17,7 @@
     @apply whitespace-nowrap font-[900] italic font-[family-name:Nunito_Sans,sans-serif];
 
     /* Phones (below 640px): sized so "SUPPLEMENT." fits the narrow width */
-    @apply text-[3rem] leading-[3rem] tracking-[-2px] text-[#000000];
+    @apply text-[3rem] leading-[3rem] tracking-[-2px] text-white;
 
     .break-1 { @apply inline; }
     .break-2 { @apply inline; }
@@ -23,14 +25,14 @@
 
       /* Short phones (e.g. iPhone SE) */
       @media (height < 800px) {
-        @apply text-[3rem] leading-[3rem] tracking-[-2px] mt-[5rem] text-[#000000];
+        @apply text-[3rem] leading-[3rem] tracking-[-2px] mt-[5rem] text-white;
   
         .break-1 { @apply inline; }
         .break-2 { @apply inline; }
         .break-3 { @apply inline; }
       }
       @media (height < 700px) {
-        @apply text-[2.8rem] leading-[3rem] tracking-[-2px] mt-[5rem] text-[#000000];
+        @apply text-[2.8rem] leading-[3rem] tracking-[-2px] mt-[5rem] text-white;
   
         .break-1 { @apply inline; }
         .break-2 { @apply inline; }
@@ -39,7 +41,7 @@
   
       /* Large phones / small tablets (sm: 640px - 767px) */
       @variant sm {
-        @apply text-[4rem] leading-[4.4rem] tracking-[-3px] text-[#000000];
+        @apply text-[4rem] leading-[4.4rem] tracking-[-3px] text-white;
   
         .break-1 { @apply inline; }
         .break-2 { @apply inline; }
@@ -47,7 +49,7 @@
   
         /* Short: phones held sideways, heading on one line */
         @media (height < 800px) {
-          @apply text-[3.5rem] leading-[3.5rem] tracking-[-3px] text-[#000000];
+          @apply text-[3.5rem] leading-[3.5rem] tracking-[-3px] text-white;
   
           .break-1 { @apply inline; }
           .break-2 { @apply inline; }
@@ -55,7 +57,7 @@
         }
 
         @media (height < 700px) {
-          @apply text-[3rem] leading-[3.5rem] tracking-[-3px] text-[#000000];
+          @apply text-[3rem] leading-[3.5rem] tracking-[-3px] text-white;
   
           .break-1 { @apply inline; }
           .break-2 { @apply hidden; }
@@ -65,7 +67,7 @@
   
       /* Tablets (md: 768px - 1023px) */
       @variant md {
-        @apply text-[4rem] leading-[4.9rem] tracking-[-4px] text-[#000000];
+        @apply text-[4rem] leading-[4.9rem] tracking-[-4px] text-white;
   
         .break-1 { @apply inline; }
         .break-2 { @apply hidden; }
@@ -73,14 +75,14 @@
   
         /* Short: phones held sideways, heading on one line */
         @media (height < 800px) {
-          @apply text-[3.8rem] leading-[4.2rem] tracking-[-4px] text-[#000000];
+          @apply text-[3.8rem] leading-[4.2rem] tracking-[-4px] text-white;
   
           .break-1 { @apply inline; }
           .break-2 { @apply hidden; }
           .break-3 { @apply inline; }
         }
         @media (height < 700px){
-          @apply text-[3.5rem] leading-[3.8rem] tracking-[-4px] text-[#000000];
+          @apply text-[3.5rem] leading-[3.8rem] tracking-[-4px] text-white;
   
           .break-1 { @apply inline; }
           .break-2 { @apply hidden; }
@@ -91,7 +93,7 @@
   
       /* Small laptops (lg: 1024px - 1279px) */
       @variant lg {
-        @apply text-[5.8rem] leading-[6.5rem] tracking-[-5px] text-[#000000];
+        @apply text-[5.8rem] leading-[6.5rem] tracking-[-5px] text-white;
   
         .break-1 { @apply inline; }
         .break-2 { @apply hidden; }
@@ -99,7 +101,7 @@
   
         /* Short: small laptop / low browser window */
         @media (height < 800px) {
-          @apply text-[5.2rem] leading-[5rem] tracking-[-3px] text-[#000000];
+          @apply text-[5.2rem] leading-[5rem] tracking-[-3px] text-white;
   
           .break-1 { @apply inline; }
           .break-2 { @apply hidden; }
@@ -107,7 +109,7 @@
         }
 
         @media (height < 700px) {
-          @apply text-[4rem] leading-[4rem] tracking-[-3px] text-[#000000];
+          @apply text-[4rem] leading-[4rem] tracking-[-3px] text-white;
   
           .break-1 { @apply inline; }
           .break-2 { @apply hidden; }
@@ -119,7 +121,7 @@
   
       /* Desktops (xl: 1280px - 1535px) */
       @variant xl {
-        @apply text-[7.5rem] leading-[7.75rem] tracking-[-6px] text-[#000000];
+        @apply text-[7.5rem] leading-[7.75rem] tracking-[-6px] text-white;
   
         .break-1 { @apply inline; }
         .break-2 { @apply hidden; }
@@ -127,7 +129,7 @@
   
         /* Short: laptop / low browser window */
         @media (height < 800px) {
-          @apply text-[6.2rem] leading-[6.2rem] tracking-[-4px] text-[#000000];
+          @apply text-[6.2rem] leading-[6.2rem] tracking-[-4px] text-white;
   
           .break-1 { @apply inline; }
           .break-2 { @apply hidden; }
@@ -135,7 +137,7 @@
         }
 
         @media (height < 700px) {
-          @apply text-[5rem] leading-[5.5rem] tracking-[-4px] text-[#000000];
+          @apply text-[5rem] leading-[5.5rem] tracking-[-4px] text-white;
   
           .break-1 { @apply inline; }
           .break-2 { @apply hidden; }
@@ -154,7 +156,7 @@
   @apply relative;
 
   /* Phones (below 640px): max-w keeps the paragraph inside very narrow screens */
-  @apply top-[180px] left-[0px];
+  @apply top-[180px] left-[0px] text-white;
 
   p {
     @apply w-full max-w-[90vw] mb-[48px] text-[1.15rem] leading-[1.4rem];
@@ -273,7 +275,7 @@
     @apply top-[60px] left-[0px];
 
     p {
-      @apply w-[550px] mb-[48px] text-[1.6rem] leading-[2rem];
+      @apply w-[420px] mb-[48px] text-[1.6rem] leading-[2rem];
     }
 
     .shop--button {
@@ -285,7 +287,7 @@
       @apply top-[50px] left-[0px];
 
       p {
-        @apply w-[500px] mb-[48px] text-[1.3rem] leading-[1.8rem];
+        @apply w-[400px] mb-[48px] text-[1.3rem] leading-[1.8rem];
       }
 
       .shop--button {
@@ -312,7 +314,7 @@
     @apply top-[60px] left-[0px];
 
     p {
-      @apply w-[750px] mb-[48px] text-[1.6rem] leading-[2rem];
+      @apply w-[560px] mb-[48px] text-[1.6rem] leading-[2rem];
     }
 
     .shop--button {
@@ -324,7 +326,7 @@
       @apply top-[50px] left-[0px];
 
       p {
-        @apply w-[630px] mb-[48px] text-[1.3rem] leading-[1.8rem];
+        @apply w-[540px] mb-[48px] text-[1.3rem] leading-[1.8rem];
       }
 
       .shop--button {
@@ -348,9 +350,45 @@
   }
 }
 
-/* ADD TO CART button: looks like GO BACK (.exit in globals.css), but at the bottom right */
+/* Home page buttons (SHOP NOW, GO BACK, ADD TO CART): black text, white on the black hover fill */
+.shop--button,
+.exit {
+  color: black;
+  /* Undo the dark shadow from .section--container, it blurs black text. */
+  text-shadow: none;
+
+  &:hover {
+    color: white;
+  }
+}
+
+/* Cart and GO BACK, centered on the same line as the logo */
+.header--actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 40px);
+}
+
+/* GO BACK button: placed by the header instead of .exit in globals.css */
+.exit.go-back--home {
+  position: static;
+  white-space: nowrap;
+
+  /* Phones: only the arrow, the logo and the cart total need the space */
+  @media (width <= 600px) {
+    padding: 14px;
+
+    span {
+      display: none;
+    }
+  }
+}
+
+/* ADD TO CART button: looks like GO BACK, but at the bottom right, in line with the header */
 .exit.add-to-cart--home {
   top: auto;
+  right: 5vw;
   bottom: 40px;
 
   /* Undo the small ".customizer span" text so the label matches GO BACK */
@@ -360,9 +398,122 @@
   }
 }
 
+/* Flavour picker: one sprite per flavour, a small version of the scene in its video */
+.flavor-options {
+  display: flex;
+  gap: 12px;
+  /* In the empty left part of the video, lined up with the logo */
+  align-self: flex-start;
+  margin-left: 5vw;
+  margin-bottom: 30px;
+
+  /* Phones: centered above the ADD TO CART button, there's no room next to it */
+  @media (width <= 700px) {
+    align-self: center;
+    gap: 4px;
+    margin-left: 0;
+    margin-bottom: 104px;
+  }
+}
+
+.flavor-option {
+  /* Undo the filled look all buttons get in globals.css */
+  &,
+  &:hover {
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+
+  position: relative;
+  flex-direction: column;
+  gap: 2px;
+  width: min(112px, 31vw);
+  padding: 0 0 10px;
+
+  @variant lg {
+    width: 136px;
+  }
+
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
+
+  span {
+    font-size: 0.7rem;
+    line-height: 1rem;
+    white-space: nowrap;
+    opacity: 0.75;
+    transition: opacity 0.4s ease, color 0.4s ease;
+
+    /* Very narrow phones: long names on two lines */
+    @media (width <= 360px) {
+      white-space: normal;
+    }
+  }
+
+  /* Line under the selected flavour */
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 32px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--flavor-color);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+
+  &:hover span,
+  &[aria-pressed="true"] span {
+    opacity: 1;
+  }
+
+  &[aria-pressed="true"] span {
+    color: var(--flavor-color);
+  }
+
+  &[aria-pressed="true"]::after {
+    transform: scaleX(1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--flavor-color);
+    outline-offset: 4px;
+  }
+}
+
+.flavor-option--sprite {
+  width: 96px;
+  height: 96px;
+  filter: brightness(0.75) saturate(0.85);
+  transform: scale(0.85);
+  transition: transform 0.4s ease, filter 0.4s ease;
+
+  .flavor-option:hover & {
+    filter: none;
+    transform: scale(0.95);
+  }
+
+  .flavor-option[aria-pressed="true"] & {
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--flavor-color) 55%, transparent));
+    transform: scale(1);
+  }
+
+  @variant lg {
+    width: 128px;
+    height: 128px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 .header--logo {
   width: 110px;
   height: auto;
+  /* vita-logo.svg is navy, unreadable on the dark video: show it all white. */
+  filter: brightness(0) invert(1);
 }
 
 @media (min-width: 768px) {

@@ -4,29 +4,37 @@
     "name": "Clear Whey Protein Isolate",
     "currency": "AED",
     "inStock": true,
-    "modelUrl": "/models/LargeBottle_Peach.glb",
     "sizes": [{ "id": "1360g", "label": "1.36 kg", "price": 10000, "points": 275 }],
     "flavors": [
       {
         "id": "peach",
         "name": "Peach",
         "color": "#dd936c",
-        "textureUrl": "/textures/LargeBottle_Color_Peach.png",
-        "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/peach/poster.webp"
+        "tagline": "Sun-ripened. Silky smooth.",
+        "description": "Juicy orchard peach in a light, refreshing shake. A soft, sweet lift for the moments right after your workout.",
+        "spriteUrl": "/product-images/dummy/clear-whey-protein-isolate/peach/sprite.webp",
+        "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/peach/poster.webp",
+        "videoUrl": "https://pub-1da182bc1a564b158dd063ac5bccc412.r2.dev/product-art/peach.mp4"
       },
       {
         "id": "green-apple",
         "name": "Green Apple",
         "color": "#9eb65b",
-        "textureUrl": "/textures/LargeBottle_Color_GreenApple.png",
-        "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/green-apple/poster.webp"
+        "tagline": "Crisp. Sharp. Refreshing.",
+        "description": "The clean bite of a freshly picked green apple. Bright and tangy, made to wake up every sip.",
+        "spriteUrl": "/product-images/dummy/clear-whey-protein-isolate/green-apple/sprite.webp",
+        "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/green-apple/poster.webp",
+        "videoUrl": "https://pub-1da182bc1a564b158dd063ac5bccc412.r2.dev/product-art/green-apple.mp4"
       },
       {
         "id": "watermelon-mint",
         "name": "Watermelon Mint",
         "color": "#fa747a",
-        "textureUrl": "/textures/LargeBottle_Color_Watermelon.png",
-        "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/watermelon-mint/poster.webp"
+        "tagline": "Cool summer in every sip.",
+        "description": "Sweet watermelon with a breeze of garden mint. Ice-cold refreshment for your hottest training days.",
+        "spriteUrl": "/product-images/dummy/clear-whey-protein-isolate/watermelon-mint/sprite.webp",
+        "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/watermelon-mint/poster.webp",
+        "videoUrl": "https://pub-1da182bc1a564b158dd063ac5bccc412.r2.dev/product-art/water-melon.mp4"
       }
     ]
   }
