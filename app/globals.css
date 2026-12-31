@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./theme.css"; /* Shared dark theme of the products and cart pages. */
 
 html {
   font-family: "Inter", sans-serif;

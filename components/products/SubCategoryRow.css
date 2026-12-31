@@ -13,21 +13,22 @@
 }
 
 .subcategory-row--title {
-  @apply text-xl font-semibold text-black;
+  @apply text-xl font-semibold text-ink;
 
   a {
-    @apply transition-colors hover:text-gray-600;
+    @apply transition-colors hover:text-accent;
   }
 }
 
 .subcategory-row--link {
-  @apply shrink-0 text-sm font-medium text-gray-700 underline-offset-4 hover:underline;
+  @apply shrink-0 text-sm font-medium text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline;
 }
 
 /* The sub category's products in a single horizontal line; scrolls sideways when
    there are more cards than fit, by scrollbar, swipe or mouse drag (DragScrollList). */
 .subcategory-row--products {
   @apply flex gap-6 overflow-x-auto pb-2 snap-x cursor-grab select-none;
+  scrollbar-color: var(--color-line) transparent;
 
   > li {
     @apply w-64 shrink-0 snap-start;
@@ -41,5 +42,5 @@
 }
 
 .subcategory-row--empty {
-  @apply text-sm text-gray-600;
+  @apply text-sm text-ink-muted;
 }

@@ -1,9 +1,9 @@
 @reference "../../../../globals.css";
 
 
-/* h-max so the light background also covers content taller than the scroll area. */
+/* No fill: the black background of .products--container shows through. */
 .product-page {
-  @apply w-full h-max min-h-full p-4 bg-[#f7f7f7];
+  @apply w-full h-max min-h-full p-4 text-ink;
 }
 
 /* Gallery on the left and the purchase card on the right; stacked below xl. */

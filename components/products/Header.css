@@ -3,7 +3,7 @@
 
 /* globals.css styles every <header> (fixed, 40px padding, space-between), so reset those here. */
 .header--container {
-  @apply relative z-50 flex items-center justify-start gap-3 w-full h-16 px-4 py-0 shrink-0 bg-[#2b2b2b] shadow-sm;
+  @apply relative z-50 flex items-center justify-start gap-3 w-full h-16 px-4 py-0 shrink-0 border-b border-line bg-bar;
 }
 
 /* A <button>, so reset the globals.css button styles (orange fill, padding, hover fill and scale). */
@@ -38,9 +38,9 @@
 /* A link when signed out, a <button> (Sign out) when
    signed in, so reset the globals.css button styles (uppercase, shadow, hover scale) too. */
 .header--sign-in {
-  @apply px-4 py-2 whitespace-nowrap rounded-lg text-sm font-semibold text-white bg-[#dd5c18] cursor-pointer shadow-none normal-case transition-colors;
+  @apply px-4 py-2 whitespace-nowrap rounded-lg text-sm font-semibold theme-button cursor-pointer shadow-none normal-case transition-colors;
 
   &:hover {
-    @apply bg-black shadow-none transform-none;
+    @apply shadow-none transform-none;
   }
 }
