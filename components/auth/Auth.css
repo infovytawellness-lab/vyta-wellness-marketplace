@@ -2,26 +2,31 @@
 
 /* ---------- Card (shared by the modal and the full pages) ---------- */
 
+/* shrink-0: on a short screen the page scrolls instead of the card being cut off. */
 .auth-card {
-  @apply flex flex-col w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-xl;
+  @apply flex flex-col shrink-0 w-full max-w-md overflow-hidden rounded-2xl theme-card text-ink shadow-xl;
 }
 
 .auth-card--tabs {
-  @apply relative grid grid-cols-2 border-b border-gray-200;
+  @apply relative grid grid-cols-2 border-b border-line;
 }
 
 .auth-card--tab {
-  @apply py-4 text-center text-sm font-semibold text-gray-500 transition-colors;
+  @apply py-4 text-center text-sm font-semibold text-ink-muted transition-colors;
 
   &:hover,
   &[aria-current="page"] {
-    @apply text-black;
+    @apply text-ink;
+  }
+
+  &:focus-visible {
+    @apply outline-2 -outline-offset-2 outline-accent;
   }
 }
 
 /* Half the tab bar wide; moved one tab width (100% of itself) to sit under "Sign up". */
 .auth-card--tab-indicator {
-  @apply absolute bottom-0 left-0 w-1/2 h-0.5 bg-[#dd5c18];
+  @apply absolute bottom-0 left-0 w-1/2 h-0.5 bg-accent;
 }
 
 .auth-card--viewport {
@@ -48,11 +53,11 @@
 }
 
 .auth-form--title {
-  @apply text-2xl font-bold text-black;
+  @apply text-2xl font-bold text-ink;
 }
 
 .auth-form--subtitle {
-  @apply text-sm text-gray-500;
+  @apply text-sm text-ink-muted;
 }
 
 .auth-form--row {
@@ -60,49 +65,53 @@
 }
 
 .auth-form--field {
-  @apply flex flex-col gap-1.5 text-sm font-medium text-gray-700;
+  @apply flex flex-col gap-1.5 text-sm font-medium text-ink;
 
   input {
-    @apply w-full px-3 py-2.5 rounded-lg border border-gray-300 bg-white text-base text-black outline-none transition-colors select-text;
+    @apply w-full px-3 py-2.5 rounded-lg border border-line bg-surface-hover text-base text-ink outline-none transition-colors select-text;
+    color-scheme: dark; /* Dark autofill too. */
 
     &:focus {
-      @apply border-[#dd5c18] ring-2 ring-[#dd5c18]/20;
+      @apply border-accent ring-2 ring-accent/30;
     }
 
     &::placeholder {
-      @apply text-gray-400;
+      @apply text-ink-muted/70;
     }
 
     &[aria-invalid="true"] {
-      @apply border-red-500;
+      @apply border-red-400;
 
       &:focus {
-        @apply ring-red-500/20;
+        @apply ring-red-400/30;
       }
     }
   }
 }
 
 .auth-form--error {
-  @apply text-xs font-normal text-red-600;
+  @apply text-xs font-normal text-red-300;
 }
 
 /* Whole-form messages: API errors, and the "account created" note on sign-in. */
 .auth-form--alert {
-  @apply px-3 py-2.5 rounded-lg border border-red-200 bg-red-50 text-sm text-red-700;
+  @apply px-3 py-2.5 rounded-lg border border-red-400/40 bg-red-500/15 text-sm text-red-200;
 }
 
 .auth-form--notice {
-  @apply px-3 py-2.5 rounded-lg border border-green-200 bg-green-50 text-sm text-green-800;
+  @apply px-3 py-2.5 rounded-lg border border-green-400/40 bg-green-500/15 text-sm text-green-200;
 }
 
-/* globals.css styles every <button> (uppercase, hover scale), so keep the
-   brand colour but drop the scale and fill the width. */
+/* Resets the globals.css button styles (uppercase, black hover fill and scale). */
 .auth-form--submit {
-  @apply justify-center w-full mt-2 py-3 rounded-lg normal-case;
+  @apply justify-center w-full mt-2 py-3 rounded-lg theme-button shadow-none normal-case;
 
   &:hover {
-    @apply transform-none;
+    @apply shadow-none transform-none;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 
   &:disabled {
@@ -112,11 +121,11 @@
 
 /* "or" with a rule either side, between the password form and social sign-in. */
 .auth-form--divider {
-  @apply flex items-center gap-3 text-xs uppercase tracking-wide text-gray-400;
+  @apply flex items-center gap-3 text-xs uppercase tracking-wide text-ink-muted;
 
   &::before,
   &::after {
-    @apply content-[''] flex-1 h-px bg-gray-200;
+    @apply content-[''] flex-1 h-px bg-line;
   }
 }
 
@@ -130,14 +139,14 @@
 }
 
 .auth-form--hint {
-  @apply text-center text-sm text-gray-500;
+  @apply text-center text-sm text-ink-muted;
 }
 
 .auth-form--switch {
-  @apply text-center text-sm text-gray-500;
+  @apply text-center text-sm text-ink-muted;
 
   a {
-    @apply font-semibold text-[#dd5c18] underline-offset-4 hover:underline;
+    @apply font-semibold text-ink underline underline-offset-4 transition-colors hover:text-accent;
   }
 }
 
@@ -146,7 +155,7 @@
 /* Scrolls when the card is taller than the screen (the sign-up form is). items-start plus
    my-auto on the dialog centres it when it fits, without clipping its top when it doesn't. */
 .auth-modal--backdrop {
-  @apply fixed inset-0 z-100 flex items-start justify-center overflow-y-auto p-4 bg-black/50 backdrop-blur-sm;
+  @apply fixed inset-0 z-100 flex items-start justify-center overflow-y-auto p-4 bg-black/60 backdrop-blur-sm;
 }
 
 .auth-modal--dialog {
@@ -155,19 +164,26 @@
 
 /* A <button>, so reset the globals.css button styles. */
 .auth-modal--close {
-  @apply absolute top-3 right-3 z-10 flex items-center justify-center w-9 h-9 p-0 rounded-full bg-transparent text-gray-500 shadow-none;
+  @apply absolute top-3 right-3 z-10 flex items-center justify-center w-9 h-9 p-0 rounded-full bg-transparent text-ink-muted shadow-none;
 
   &:hover {
-    @apply bg-gray-100 text-black shadow-none transform-none;
+    @apply bg-white/10 text-ink shadow-none transform-none;
   }
 }
 
 /* ---------- Full page (/sign-in, /sign-up on a direct visit or refresh) ---------- */
 
+/* Scrolls itself, because globals.css stops the body from scrolling; the background stays still.
+   "safe" centers the card without clipping its top when it is taller than the screen. */
 .auth-page {
-  @apply flex flex-col items-center justify-center gap-8 min-h-screen p-4 bg-gray-300;
+  @apply theme-page flex flex-col items-center justify-center-safe gap-8 h-dvh p-4 overflow-y-auto;
 }
 
 .auth-page--logo {
-  @apply flex items-center;
+  @apply flex items-center shrink-0;
+
+  /* vita-logo.svg is navy, unreadable on the dark page: show it all white. */
+  & img {
+    @apply brightness-0 invert;
+  }
 }

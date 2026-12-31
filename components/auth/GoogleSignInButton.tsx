@@ -83,7 +83,7 @@ const GoogleSignInButton = ({
       container.replaceChildren();
       gsi.renderButton(container, {
         type: "standard",
-        theme: "outline",
+        theme: "filled_black",
         size: "large",
         text,
         shape: "rectangular",

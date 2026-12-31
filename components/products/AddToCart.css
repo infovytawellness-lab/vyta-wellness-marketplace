@@ -94,7 +94,7 @@
   @apply w-6 h-6 rounded-full bg-white/15 text-white;
 
   &:hover {
-    @apply bg-accent;
+    @apply bg-button text-button-ink;
   }
 
   &:disabled {

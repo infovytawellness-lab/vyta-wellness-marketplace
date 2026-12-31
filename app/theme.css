@@ -1,6 +1,6 @@
-/* The shared dark theme: every color and common look of the products, product details and cart
-   pages. Imported by globals.css, so any CSS file with `@reference "…/globals.css"` can use it
-   through @apply, and any component through className:
+/* The shared dark theme: every color and common look of the products, product details, cart,
+   profile, sign-in and sign-up pages. Imported by globals.css, so any CSS file with
+   `@reference "…/globals.css"` can use it through @apply, and any component through className:
 
      bg-surface, border-line, text-ink-muted, hover:text-accent …   the colors
      theme-page, theme-card, theme-button                           the common looks
@@ -22,9 +22,14 @@
   --color-ink: #f5f5f5;
   --color-ink-muted: #b3b3b8;
 
-  /* Brand orange: main buttons, hover and keyboard focus. */
+  /* Main buttons: off-white with dark text, covered in black with white text on hover. */
+  --color-button: #f5f5f5;
+  --color-button-ink: #161618;
+  --color-button-hover: #000;
+  --color-button-hover-ink: #fff;
+
+  /* Brand orange: highlights only (hovered borders and links, selected tab, keyboard focus). */
   --color-accent: #dd5c18;
-  --color-accent-hover: #b94a10;
 }
 
 /* Page background: the black gradient. For an element that doesn't scroll, so it stays still. */
@@ -42,11 +47,24 @@
   @apply border border-line bg-surface;
 }
 
-/* Main action: filled orange. Size and shape are up to each button. */
+/* Main action: filled off-white. On hover, black slides over it from the left, like the home
+   page's SHOP NOW button but at any width. Size and shape are up to each button. Brings its own
+   transition, so don't add another one (e.g. transition-colors) to the same button. */
 @utility theme-button {
-  @apply bg-accent text-white;
+  @apply bg-button text-button-ink;
+  background-image: linear-gradient(var(--color-button-hover), var(--color-button-hover));
+  background-position: left -1px top; /* 1px over the edges, so no light line shows there. */
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition:
+    background-size 0.4s ease-in-out,
+    color 0.4s ease-in-out;
 
-  &:hover {
-    @apply bg-accent-hover;
+  /* Only with a real pointer: on touch screens the hover would stick after a tap. */
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @apply text-button-hover-ink;
+      background-size: calc(100% + 2px) 100%;
+    }
   }
 }

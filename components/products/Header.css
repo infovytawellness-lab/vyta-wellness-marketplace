@@ -30,17 +30,22 @@
   }
 }
 
-/* Sign in / Sign out and the cart, pushed to the right end of the header. */
+/* The account and cart icons, pushed to the right end of the header. */
 .header--actions {
-  @apply flex items-center gap-3 ml-auto;
+  @apply flex items-center gap-1 ml-auto;
 }
 
-/* A link when signed out, a <button> (Sign out) when
-   signed in, so reset the globals.css button styles (uppercase, shadow, hover scale) too. */
-.header--sign-in {
-  @apply px-4 py-2 whitespace-nowrap rounded-lg text-sm font-semibold theme-button cursor-pointer shadow-none normal-case transition-colors;
+/* Account icon, same look as the cart beside it. A link when signed out, a <button>
+   (opens AccountMenu) when signed in, so reset the globals.css button styles (orange fill,
+   padding, hover fill and scale) too. */
+.header--account {
+  @apply flex items-center justify-center shrink-0 w-10 h-10 p-0 rounded-lg cursor-pointer bg-transparent shadow-none transition-colors;
 
   &:hover {
-    @apply shadow-none transform-none;
+    @apply bg-white/10 shadow-none transform-none;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-accent;
   }
 }

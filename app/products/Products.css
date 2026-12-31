@@ -27,6 +27,20 @@
   @apply text-sm text-ink-muted;
 }
 
+/* "Try again" on the error page. Resets the globals.css button styles (uppercase, black hover
+   fill and scale). */
+.products--retry {
+  @apply self-start px-6 py-3 rounded-full theme-button text-sm shadow-none normal-case;
+
+  &:hover {
+    @apply shadow-none transform-none;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}
+
 .products--title {
   @apply text-3xl font-bold text-ink;
 }

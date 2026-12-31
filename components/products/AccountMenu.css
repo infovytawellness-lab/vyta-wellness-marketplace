@@ -1,0 +1,36 @@
+@reference "../../app/globals.css";
+
+
+/* Positioning anchor for the dropdown. The icon itself is .header--account (Header.css). */
+.account-menu {
+  @apply relative;
+}
+
+/* Green dot on the corner of the icon: signed in. The ring, in the header's color, cuts it out
+   of the icon. */
+.account-menu--icon {
+  @apply relative;
+
+  &::after {
+    @apply content-[""] absolute -right-0.5 -bottom-0.5 size-2 rounded-full bg-green-500 ring-2 ring-bar;
+  }
+}
+
+/* Below the icon, lined up with its right edge. Fades in when it opens. */
+.account-menu--panel {
+  @apply absolute top-full right-0 mt-2 w-44 p-1.5 rounded-xl theme-card shadow-lg;
+  @apply transition-[opacity,translate] duration-150 ease-out starting:opacity-0 starting:-translate-y-1;
+}
+
+/* Resets the globals.css button styles (orange fill, uppercase, hover fill and scale). */
+.account-menu--item {
+  @apply flex items-center justify-start gap-3 w-full px-3 py-2.5 rounded-lg cursor-pointer bg-transparent text-sm font-medium text-ink shadow-none normal-case transition-colors;
+
+  &:hover {
+    @apply bg-surface-hover shadow-none transform-none;
+  }
+
+  &:focus-visible {
+    @apply outline-2 -outline-offset-2 outline-accent;
+  }
+}
