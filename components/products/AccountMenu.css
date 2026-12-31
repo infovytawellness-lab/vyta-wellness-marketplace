@@ -1,7 +1,7 @@
 @reference "../../app/globals.css";
 
 
-/* Positioning anchor for the dropdown. The icon itself is .header--account (Header.css). */
+/* Positioning anchor for the dropdown. The icon itself is .account-button (AccountButton.css). */
 .account-menu {
   @apply relative;
 }

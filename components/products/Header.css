@@ -35,17 +35,3 @@
   @apply flex items-center gap-1 ml-auto;
 }
 
-/* Account icon, same look as the cart beside it. A link when signed out, a <button>
-   (opens AccountMenu) when signed in, so reset the globals.css button styles (orange fill,
-   padding, hover fill and scale) too. */
-.header--account {
-  @apply flex items-center justify-center shrink-0 w-10 h-10 p-0 rounded-lg cursor-pointer bg-transparent shadow-none transition-colors;
-
-  &:hover {
-    @apply bg-white/10 shadow-none transform-none;
-  }
-
-  &:focus-visible {
-    @apply outline-2 outline-accent;
-  }
-}

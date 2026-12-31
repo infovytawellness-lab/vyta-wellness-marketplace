@@ -1,0 +1,73 @@
+@reference "../../app/globals.css";
+
+/* Account icon, same look as the cart beside it. A link when signed out, a <button>
+   (opens AccountMenu) when signed in, so reset the globals.css button styles (orange fill,
+   padding, hover fill and scale) too. */
+.account-button {
+  @apply flex items-center justify-center shrink-0 w-10 h-10 p-0 rounded-lg cursor-pointer bg-transparent shadow-none transition-colors;
+
+  &:hover {
+    @apply bg-white/10 shadow-none transform-none;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-accent;
+  }
+}
+
+/* For the home page: as big as the large cart button beside it, straight on the video. */
+.account-large {
+  & .account-button {
+    @apply size-11;
+
+    &:hover {
+      @apply bg-transparent;
+    }
+
+    &:focus-visible {
+      @apply outline-white;
+    }
+
+    & img {
+      @apply w-[40px] h-auto;
+    }
+  }
+
+  /* No ring: there is no solid header behind the dot. */
+  & .account-menu--icon::after {
+    @apply right-0 bottom-0 size-2.5 ring-0;
+  }
+
+  /* The menu looks like the home page buttons: square corners, bold capitals. */
+  & .account-menu--panel {
+    @apply p-1 rounded-[4px] border-white/15 bg-black/75 backdrop-blur-md;
+  }
+
+  /* On hover the selected flavour's color slides in from the left, under black text. */
+  & .account-menu--item {
+    @apply rounded-[2px] font-bold uppercase text-white;
+    background: linear-gradient(var(--flavor-color), var(--flavor-color)) left / 0% 100% no-repeat;
+    transition:
+      background-size 0.4s ease-in-out,
+      color 0.4s ease-in-out;
+
+    & img {
+      transition: filter 0.4s ease-in-out;
+    }
+
+    &:hover,
+    &:focus-visible {
+      @apply text-black;
+      background-size: 100% 100%;
+
+      /* The icons are white: black, like the text. */
+      & img {
+        @apply brightness-0;
+      }
+    }
+
+    &:focus-visible {
+      @apply outline-white;
+    }
+  }
+}
