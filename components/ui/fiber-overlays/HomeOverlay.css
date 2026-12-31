@@ -362,9 +362,33 @@
   }
 }
 
-/* ADD TO CART button: looks like GO BACK (.exit in globals.css), but at the bottom right */
+/* Cart and GO BACK, centered on the same line as the logo */
+.header--actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 40px);
+}
+
+/* GO BACK button: placed by the header instead of .exit in globals.css */
+.exit.go-back--home {
+  position: static;
+  white-space: nowrap;
+
+  /* Phones: only the arrow, the logo and the cart total need the space */
+  @media (width <= 600px) {
+    padding: 14px;
+
+    span {
+      display: none;
+    }
+  }
+}
+
+/* ADD TO CART button: looks like GO BACK, but at the bottom right, in line with the header */
 .exit.add-to-cart--home {
   top: auto;
+  right: 5vw;
   bottom: 40px;
 
   /* Undo the small ".customizer span" text so the label matches GO BACK */

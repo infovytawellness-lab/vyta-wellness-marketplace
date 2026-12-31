@@ -44,14 +44,35 @@ export const HomeOverlay = () => {
           priority
           className="header--logo"
         />
-        {/* The overlay ignores the pointer, so turn it back on for the cart link. */}
-        <motion.div
-           style={{ pointerEvents: "auto" }}
-           animate={{ x: snap.intro ? 0 : -190, opacity: snap.intro ? 1 : 1 }}
-           transition={transition}
-          >
-        <CartButton size="large" />
-        </motion.div>
+        <div className="header--actions">
+          {/* Slides aside when GO BACK appears. The overlay ignores the pointer, so turn it
+              back on for the cart link. */}
+          <motion.div layout="position" style={{ pointerEvents: "auto" }} transition={transition}>
+            <CartButton size="large" />
+          </motion.div>
+          <AnimatePresence mode="popLayout" initial={false}>
+            {!snap.intro && (
+              <motion.div
+                key="go-back"
+                initial={{ x: 100, opacity: 0 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: 100, opacity: 0 }}
+                transition={transition}
+              >
+                <button
+                  type="button"
+                  className="exit go-back--home"
+                  style={{ background: snap.curBackdropColor }}
+                  aria-label="Go back"
+                  onClick={() => (state.intro = true)}
+                >
+                  <span>GO BACK</span>
+                  <AiOutlineArrowLeft size="1.3em" />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
        </motion.header>
        <AnimatePresence>
           {snap.intro ? (
@@ -174,14 +195,6 @@ const VitaProductSelection = () => {
             </button>
           ))}
         </div>
-        <button
-          className="exit"
-          style={{ background: snap.curBackdropColor }}
-          onClick={() => (state.intro = true)}
-        >
-          GO BACK
-          <AiOutlineArrowLeft size="1.3em" />
-        </button>
         <button
           type="button"
           className="exit add-to-cart--home"
