@@ -142,25 +142,6 @@ button:hover {
   color: black;
 }
 
-.color-options {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-.circle {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 2px solid white;
-  transition: transform 0.6s cubic-bezier(0.85, 0, 0.15, 1);
-}
-
-.circle:hover {
-  transform: scale(1.2);
-  cursor: pointer;
-}
-
 .exit {
   position: absolute;
   top: 40px;
@@ -173,13 +154,3 @@ button:hover {
   box-shadow: inset -250px 0 0 0 black;
 }
 
-@media screen and (max-width: 600px) {
-  .color-options {
-    margin-bottom: 20px;
-    flex-direction: column;
-    position: absolute;
-    top: 50%;
-    right: 40px;
-    transform: translateY(-50%);
-  }
-}

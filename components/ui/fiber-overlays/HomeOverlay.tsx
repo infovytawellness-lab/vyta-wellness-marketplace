@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { AiOutlineArrowLeft, AiOutlineCheck, AiOutlineShopping, AiOutlineShoppingCart } from 'react-icons/ai';
@@ -154,19 +154,24 @@ const VitaProductSelection = () => {
 
   return (
     <div className="customizer">
-        <div className="color-options">
-          {homeProduct.flavors.map(({ id, color }) => (
-            <div
+        <div className="flavor-options" role="group" aria-label="Flavour">
+          {homeProduct.flavors.map(({ id, name, color, spriteUrl }) => (
+            <button
               key={id}
-              className={`circle`}
-              style={{ background: color, pointerEvents: "auto" }}
+              type="button"
+              className="flavor-option"
+              style={{ "--flavor-color": color } as CSSProperties}
+              aria-pressed={color === snap.curBackdropColor}
               onClick={() => {
                 // Clicking the flavour that's already selected does nothing.
                 if (color === state.curBackdropColor) return;
                 // New flavour: HomeVideo finds the flavour with this color and cross-fades to its video.
                 state.curBackdropColor = color;
               }}
-            ></div>
+            >
+              <Image src={spriteUrl} alt="" width={128} height={128} className="flavor-option--sprite" />
+              <span>{name}</span>
+            </button>
           ))}
         </div>
         <button

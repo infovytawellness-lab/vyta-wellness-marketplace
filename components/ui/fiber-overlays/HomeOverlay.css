@@ -374,6 +374,112 @@
   }
 }
 
+/* Flavour picker: one sprite per flavour, a small version of the scene in its video */
+.flavor-options {
+  display: flex;
+  gap: 12px;
+  /* In the empty left part of the video, lined up with the logo */
+  align-self: flex-start;
+  margin-left: 5vw;
+  margin-bottom: 30px;
+
+  /* Phones: centered above the ADD TO CART button, there's no room next to it */
+  @media (width <= 700px) {
+    align-self: center;
+    gap: 4px;
+    margin-left: 0;
+    margin-bottom: 104px;
+  }
+}
+
+.flavor-option {
+  /* Undo the filled look all buttons get in globals.css */
+  &,
+  &:hover {
+    background: none;
+    box-shadow: none;
+    transform: none;
+  }
+
+  position: relative;
+  flex-direction: column;
+  gap: 2px;
+  width: 112px;
+  padding: 0 0 10px;
+
+  @variant lg {
+    width: 136px;
+  }
+
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.8);
+
+  span {
+    font-size: 0.7rem;
+    line-height: 1rem;
+    white-space: nowrap;
+    opacity: 0.75;
+    transition: opacity 0.4s ease, color 0.4s ease;
+  }
+
+  /* Line under the selected flavour */
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 32px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--flavor-color);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+
+  &:hover span,
+  &[aria-pressed="true"] span {
+    opacity: 1;
+  }
+
+  &[aria-pressed="true"] span {
+    color: var(--flavor-color);
+  }
+
+  &[aria-pressed="true"]::after {
+    transform: scaleX(1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--flavor-color);
+    outline-offset: 4px;
+  }
+}
+
+.flavor-option--sprite {
+  width: 96px;
+  height: 96px;
+  filter: brightness(0.75) saturate(0.85);
+  transform: scale(0.85);
+  transition: transform 0.4s ease, filter 0.4s ease;
+
+  .flavor-option:hover & {
+    filter: none;
+    transform: scale(0.95);
+  }
+
+  .flavor-option[aria-pressed="true"] & {
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--flavor-color) 55%, transparent));
+    transform: scale(1);
+  }
+
+  @variant lg {
+    width: 128px;
+    height: 128px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 .header--logo {
   width: 110px;
   height: auto;

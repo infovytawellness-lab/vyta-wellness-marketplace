@@ -10,6 +10,7 @@
         "id": "peach",
         "name": "Peach",
         "color": "#dd936c",
+        "spriteUrl": "/product-images/dummy/clear-whey-protein-isolate/peach/sprite.webp",
         "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/peach/poster.webp",
         "videoUrl": "https://pub-1da182bc1a564b158dd063ac5bccc412.r2.dev/product-art/peach.mp4"
       },
@@ -17,6 +18,7 @@
         "id": "green-apple",
         "name": "Green Apple",
         "color": "#9eb65b",
+        "spriteUrl": "/product-images/dummy/clear-whey-protein-isolate/green-apple/sprite.webp",
         "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/green-apple/poster.webp",
         "videoUrl": "https://pub-1da182bc1a564b158dd063ac5bccc412.r2.dev/product-art/green-apple.mp4"
       },
@@ -24,6 +26,7 @@
         "id": "watermelon-mint",
         "name": "Watermelon Mint",
         "color": "#fa747a",
+        "spriteUrl": "/product-images/dummy/clear-whey-protein-isolate/watermelon-mint/sprite.webp",
         "posterUrl": "/product-images/dummy/clear-whey-protein-isolate/watermelon-mint/poster.webp",
         "videoUrl": "https://pub-1da182bc1a564b158dd063ac5bccc412.r2.dev/product-art/water-melon.mp4"
       }
