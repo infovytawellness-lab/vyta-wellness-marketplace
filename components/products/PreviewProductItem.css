@@ -2,25 +2,25 @@
 
 
 .preview-product--card {
-  @apply flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm transition-shadow;
+  @apply flex flex-col overflow-hidden rounded-3xl theme-card transition-colors;
 
   &:hover {
-    @apply shadow-md;
+    @apply border-accent bg-surface-hover;
   }
 }
 
 /* Fills the card. The outline is drawn inside because the card clips its overflow. */
 .preview-product--link {
-  @apply block;
+  @apply block p-3;
 
   &:focus-visible {
-    @apply rounded-3xl outline-2 -outline-offset-2 outline-black;
+    @apply rounded-3xl outline-2 -outline-offset-2 outline-accent;
   }
 }
 
 /* Square frame the images fill (next/image `fill` needs a positioned parent). */
 .preview-product--media {
-  @apply relative aspect-square w-full bg-gray-100;
+  @apply relative aspect-square w-full overflow-hidden rounded-xl bg-black;
 }
 
 .preview-product--image {
@@ -41,9 +41,9 @@
 }
 
 .preview-product--placeholder {
-  @apply flex h-full items-center justify-center text-sm text-gray-400;
+  @apply flex h-full items-center justify-center text-sm text-ink-muted;
 }
 
 .preview-product--name {
-  @apply px-4 py-3 text-base font-semibold text-black;
+  @apply px-1 pt-3 pb-1 text-base font-semibold text-ink;
 }

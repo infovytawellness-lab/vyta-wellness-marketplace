@@ -7,5 +7,5 @@
 }
 
 .sub-category-page--empty {
-  @apply text-sm text-gray-600;
+  @apply text-sm text-ink-muted;
 }

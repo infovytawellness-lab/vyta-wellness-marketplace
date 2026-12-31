@@ -6,7 +6,7 @@ export default function ProductsError({ retry }: { error: unknown; retry: () => 
     <div className="products--page" role="alert">
       <h1 className="products--title">Something went wrong</h1>
       <p>We couldn&apos;t load the products. Please try again.</p>
-      <button type="button" onClick={() => retry()} className="cursor-pointer underline">
+      <button type="button" onClick={() => retry()} className="products--retry">
         Try again
       </button>
     </div>

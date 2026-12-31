@@ -11,7 +11,11 @@
 }
 
 .product-gallery--tile {
-  @apply relative aspect-square overflow-hidden rounded-xl bg-gray-200;
+  @apply relative aspect-square overflow-hidden rounded-xl theme-card transition-colors;
+
+  &:hover {
+    @apply border-accent;
+  }
 
   &:first-child {
     @apply col-span-2 md:row-span-2;
@@ -27,17 +31,17 @@
   @apply w-full h-full object-cover cursor-pointer;
 }
 
-/* Round white icon button. Resets the globals.css button styles (orange fill, padding,
+/* Round dark icon button. Resets the globals.css button styles (orange fill, padding,
    hover fill and scale). */
 .product-gallery--button {
-  @apply absolute flex items-center justify-center w-10 h-10 p-0 rounded-full cursor-pointer bg-white text-black shadow-md transition-colors;
+  @apply absolute flex items-center justify-center w-10 h-10 p-0 rounded-full cursor-pointer theme-card text-ink shadow-md transition-colors;
 
   &:hover {
-    @apply bg-gray-200 shadow-md transform-none;
+    @apply border-accent bg-surface-hover shadow-md transform-none;
   }
 
   &:focus-visible {
-    @apply outline-2 outline-offset-2 outline-black;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }
 

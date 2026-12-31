@@ -1,8 +1,10 @@
 @reference "../globals.css";
 
 
+/* Dark theme shared by every page under /products: see app/theme.css. This element doesn't
+   scroll, so the background stays still behind the products. */
 .products--container {
-  @apply flex flex-col flex-1 h-screen bg-gray-300;
+  @apply theme-page flex flex-col flex-1 h-screen;
 }
 
 /* Area below the header where each page renders. Scrolls on its own because
@@ -18,15 +20,29 @@
 
 /* Shared by /products, /products/[categoryId] and /products/[categoryId]/[subCategoryId]. */
 .products--page {
-  @apply flex flex-col w-full gap-6 p-8;
+  @apply flex flex-col w-full gap-6 p-8 text-ink;
 }
 
 .products--loading {
-  @apply text-sm text-gray-600;
+  @apply text-sm text-ink-muted;
+}
+
+/* "Try again" on the error page. Resets the globals.css button styles (uppercase, black hover
+   fill and scale). */
+.products--retry {
+  @apply self-start px-6 py-3 rounded-full theme-button text-sm shadow-none normal-case;
+
+  &:hover {
+    @apply shadow-none transform-none;
+  }
+
+  &:focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
 }
 
 .products--title {
-  @apply text-3xl font-bold text-black;
+  @apply text-3xl font-bold text-ink;
 }
 
 
@@ -41,19 +57,19 @@
 
 /* Category name on the left, link to the category page on the right. */
 .all-products-page--category-header {
-  @apply flex items-center justify-between gap-4 pb-3 border-b border-gray-400;
+  @apply flex items-center justify-between gap-4 pb-3 border-b border-line;
 }
 
 .all-products-page--category-title {
-  @apply text-2xl font-bold text-black;
+  @apply text-2xl font-bold text-ink;
 
   a {
-    @apply transition-colors hover:text-gray-600;
+    @apply transition-colors hover:text-accent;
   }
 }
 
 .all-products-page--category-link {
-  @apply shrink-0 text-sm font-medium text-gray-700 underline-offset-4 hover:underline;
+  @apply shrink-0 text-sm font-medium text-ink-muted underline-offset-4 transition-colors hover:text-ink hover:underline;
 }
 
 /* The category's sub categories, one row each (components/products/SubCategoryRow). */

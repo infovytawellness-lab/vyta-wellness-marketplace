@@ -1,9 +1,9 @@
 @reference "../../app/globals.css";
 
 
-/* h-max so the light background also covers content taller than the scroll area. */
+/* No fill: the black background of .products--container shows through. */
 .cart {
-  @apply flex flex-col gap-5 w-full h-max min-h-full p-4 bg-[#f8f8f8] text-[#333];
+  @apply flex flex-col gap-5 w-full h-max min-h-full p-4 text-ink;
 
   /* globals.css styles every <button> (orange fill, padding, uppercase, black hover fill and
      scale), so reset those here; each button below only adds its own look. */
@@ -21,7 +21,7 @@
 
   button:focus-visible,
   a:focus-visible {
-    @apply outline-2 outline-offset-2 outline-black;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }
 
@@ -31,7 +31,7 @@
 
 /* The height keeps the page from shifting when the count appears. */
 .cart--count {
-  @apply min-h-5 text-sm text-gray-600;
+  @apply min-h-5 text-sm text-ink-muted;
 }
 
 /* Items on the left, summary on the right at half their width; stacked below lg. */
@@ -44,27 +44,27 @@
 }
 
 .cart--empty {
-  @apply flex flex-col items-center gap-6 px-4 py-16 rounded-[20px] bg-white;
+  @apply flex flex-col items-center gap-6 px-4 py-16 rounded-[20px] theme-card;
 }
 
-/* The red pill: checkout button, and the products link of an empty cart. */
+/* The main pill button: checkout button, and the products link of an empty cart. */
 .cart .cart--primary {
-  @apply flex items-center justify-center h-12 px-8 rounded-full bg-[#d90000] text-[15px] font-bold text-white transition-colors;
-
-  &:hover {
-    @apply bg-[#b00000];
-  }
+  @apply flex items-center justify-center h-12 px-8 rounded-full theme-button text-[15px] font-bold;
 }
 
 
 /* One product */
 
 .cart-item {
-  @apply flex min-h-[196px] overflow-hidden rounded-[20px] bg-white;
+  @apply flex min-h-[196px] overflow-hidden rounded-[20px] theme-card transition-colors;
+
+  &:hover {
+    @apply border-accent;
+  }
 }
 
 .cart-item--media {
-  @apply relative shrink-0 w-32 bg-[#ededed] sm:w-[196px];
+  @apply relative shrink-0 w-32 bg-black sm:w-[196px];
 }
 
 .cart-item--image {
@@ -72,7 +72,7 @@
 }
 
 .cart-item--points {
-  @apply absolute bottom-4 left-2 flex items-center gap-1 h-6 px-2 rounded-full bg-[#4a4a4a] text-xs font-bold text-white sm:left-4;
+  @apply absolute bottom-4 left-2 flex items-center gap-1 h-6 px-2 rounded-full bg-black/70 text-xs font-bold text-white sm:left-4;
 }
 
 /* Name at the top, quantity and price at the bottom. */
@@ -81,14 +81,14 @@
 }
 
 .cart-item--name {
-  @apply text-base font-medium text-black break-words;
+  @apply text-base font-medium break-words;
 }
 
 .cart-item--flavor {
-  @apply mt-1 text-[13px] text-gray-500;
+  @apply mt-1 text-[13px] text-ink-muted;
 
   span {
-    @apply text-black;
+    @apply text-ink;
   }
 }
 
@@ -101,14 +101,14 @@
 }
 
 .cart .cart-item--step {
-  @apply w-6 h-6 rounded-full bg-[#333] text-white;
+  @apply w-6 h-6 rounded-full bg-white/15 text-white;
 
   &:hover {
-    @apply bg-black;
+    @apply bg-button text-button-ink;
   }
 
   &:disabled {
-    @apply bg-gray-300;
+    @apply bg-white/5 text-white/30;
   }
 }
 
@@ -128,7 +128,7 @@
 }
 
 .cart-summary--card {
-  @apply p-5 rounded-[20px] bg-white;
+  @apply p-5 rounded-[20px] theme-card;
 }
 
 .cart-summary--title {
@@ -143,12 +143,12 @@
   }
 
   .cart-summary--pending {
-    @apply font-normal text-gray-500;
+    @apply font-normal text-ink-muted;
   }
 }
 
 .cart-summary--total {
-  @apply h-auto mt-5 pt-4 border-t border-gray-200 text-base;
+  @apply h-auto mt-5 pt-4 border-t border-line text-base;
 
   dd {
     @apply text-base;

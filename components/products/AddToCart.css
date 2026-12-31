@@ -2,7 +2,7 @@
 
 
 .add-to-cart {
-  @apply flex flex-col gap-4 w-full text-[#333];
+  @apply flex flex-col gap-4 w-full text-ink;
 
   /* globals.css styles every <button> (orange fill, padding, uppercase, black hover fill and
      scale), so reset those here; each button below only adds its own look. */
@@ -14,7 +14,7 @@
     }
 
     &:focus-visible {
-      @apply outline-2 outline-offset-2 outline-black;
+      @apply outline-2 outline-offset-2 outline-accent;
     }
 
     &:disabled {
@@ -24,7 +24,7 @@
 }
 
 .add-to-cart--card {
-  @apply flex flex-col gap-4 p-4 rounded-xl bg-white shadow-md;
+  @apply flex flex-col gap-4 p-4 rounded-xl theme-card;
 }
 
 /* Name on the left, link and heart icons on the right. */
@@ -40,11 +40,11 @@
   @apply shrink-0 w-7 h-7 rounded-full;
 
   &:hover {
-    @apply bg-gray-100;
+    @apply bg-white/10;
   }
 
   &[aria-pressed="true"] {
-    @apply text-[#d90000];
+    @apply text-accent;
   }
 }
 
@@ -57,7 +57,7 @@
 }
 
 .add-to-cart--points {
-  @apply flex items-center gap-1.5 text-xs;
+  @apply flex items-center gap-1.5 text-xs text-ink-muted;
 }
 
 .add-to-cart--options {
@@ -74,26 +74,31 @@
 }
 
 .add-to-cart--select {
-  @apply w-full h-12 pl-4 pr-10 appearance-none rounded-full border border-gray-400 bg-white cursor-pointer;
+  @apply w-full h-12 pl-4 pr-10 appearance-none rounded-full border border-line bg-surface-hover cursor-pointer transition-colors;
+  color-scheme: dark; /* Dark list of options too. */
+
+  &:hover {
+    @apply border-accent;
+  }
 
   &:focus-visible {
-    @apply outline-2 outline-offset-2 outline-black;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
 }
 
 .add-to-cart--quantity {
-  @apply flex items-center justify-between shrink-0 w-24 h-12 px-2 rounded-full border border-gray-400;
+  @apply flex items-center justify-between shrink-0 w-24 h-12 px-2 rounded-full border border-line bg-surface-hover;
 }
 
 .add-to-cart .add-to-cart--step {
-  @apply w-6 h-6 rounded-full bg-[#4a4a4a] text-white;
+  @apply w-6 h-6 rounded-full bg-white/15 text-white;
 
   &:hover {
-    @apply bg-black;
+    @apply bg-button text-button-ink;
   }
 
   &:disabled {
-    @apply bg-gray-300;
+    @apply bg-white/5 text-white/30;
   }
 }
 
@@ -102,7 +107,7 @@
 }
 
 .add-to-cart--label {
-  @apply mb-4 text-xs font-medium text-gray-600;
+  @apply mb-4 text-xs font-medium text-ink-muted;
 }
 
 .add-to-cart--flavors {
@@ -121,17 +126,17 @@
 }
 
 .add-to-cart .add-to-cart--flavor {
-  @apply flex-col justify-start gap-2 w-full rounded-xl text-xs text-gray-500;
+  @apply flex-col justify-start gap-2 w-full rounded-xl text-xs text-ink-muted;
 
   &:hover {
-    @apply text-black;
+    @apply text-ink;
   }
 
   &[aria-pressed="true"] {
-    @apply font-semibold text-black;
+    @apply font-semibold text-ink;
 
     .add-to-cart--flavor-image {
-      @apply outline-2 outline-black;
+      @apply outline-2 outline-ink;
     }
   }
 }
@@ -142,10 +147,10 @@
 
 /* Centered on the 84px flavor images, over the list's edges. */
 .add-to-cart .add-to-cart--arrow {
-  @apply absolute top-[30px] w-6 h-6 rounded-full bg-[#333] text-white;
+  @apply absolute top-[30px] w-6 h-6 rounded-full theme-card text-white;
 
   &:hover {
-    @apply bg-black;
+    @apply border-accent bg-surface-hover;
   }
 }
 
@@ -158,13 +163,9 @@
 }
 
 .add-to-cart .add-to-cart--submit {
-  @apply w-full h-12 rounded-full bg-[#d90000] text-sm font-bold text-white;
-
-  &:hover {
-    @apply bg-[#b00000];
-  }
+  @apply w-full h-12 rounded-full theme-button text-sm font-bold;
 
   &:disabled {
-    @apply bg-gray-400;
+    @apply bg-white/10 text-white/50;
   }
 }

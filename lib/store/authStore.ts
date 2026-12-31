@@ -168,8 +168,14 @@ export const useAuthStore = create<AuthState>()(
   ),
 );
 
-/** True when the saved session holds an access token. Accurate in the browser once the store loads. */
-export const isSignedIn = () => Boolean(useAuthStore.getState().session?.access_token);
+/**
+ * True when the saved session holds an access token that hasn't expired. Accurate in the browser
+ * once the store loads.
+ */
+export const isSignedIn = () => {
+  const { session } = useAuthStore.getState();
+  return session !== null && Boolean(session.access_token) && !isExpired(session);
+};
 
 /**
  * Hook form of `isSignedIn`, updated on sign-in and sign-out. Renders false on the server and

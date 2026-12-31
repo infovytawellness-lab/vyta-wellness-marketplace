@@ -1,0 +1,70 @@
+/* The shared dark theme: every color and common look of the products, product details, cart,
+   profile, sign-in and sign-up pages. Imported by globals.css, so any CSS file with
+   `@reference "…/globals.css"` can use it through @apply, and any component through className:
+
+     bg-surface, border-line, text-ink-muted, hover:text-accent …   the colors
+     theme-page, theme-card, theme-button                           the common looks
+
+   Change a value here and all of those pages follow. */
+
+/* `static` keeps every variable in the output, including those only used in other CSS files. */
+@theme static {
+  /* Backgrounds, from the page up to a hovered card. */
+  --color-page: #212121; /* Shows until the picture in theme-page has loaded. */
+  --color-bar: #161618; /* Header and sidebar. */
+  --color-surface: #2a2a2d; /* Cards and panels. */
+  --color-surface-hover: #343438; /* Hovered cards, and fields inside a card. */
+
+  /* Borders and dividers. See-through, so they show on every background above. */
+  --color-line: rgb(255 255 255 / 14%);
+
+  /* Text. */
+  --color-ink: #f5f5f5;
+  --color-ink-muted: #b3b3b8;
+
+  /* Main buttons: off-white with dark text, covered in black with white text on hover. */
+  --color-button: #f5f5f5;
+  --color-button-ink: #161618;
+  --color-button-hover: #000;
+  --color-button-hover-ink: #fff;
+
+  /* Brand orange: highlights only (hovered borders and links, selected tab, keyboard focus). */
+  --color-accent: #dd5c18;
+}
+
+/* Page background: the black gradient. For an element that doesn't scroll, so it stays still. */
+@utility theme-page {
+  @apply bg-page text-ink bg-cover bg-right-top bg-no-repeat;
+  /* The thin white layer lifts the blacks: 6% at the glow in the top right corner, 13% in the
+     darkest areas (left and bottom). Raise the 13% to lighten only those. */
+  background-image:
+    radial-gradient(circle at top right, rgb(255 255 255 / 6%), rgb(255 255 255 / 13%) 60%),
+    url("/backgrounds/products-black.webp");
+}
+
+/* Card or panel. Rounding and padding are up to each card. */
+@utility theme-card {
+  @apply border border-line bg-surface;
+}
+
+/* Main action: filled off-white. On hover, black slides over it from the left, like the home
+   page's SHOP NOW button but at any width. Size and shape are up to each button. Brings its own
+   transition, so don't add another one (e.g. transition-colors) to the same button. */
+@utility theme-button {
+  @apply bg-button text-button-ink;
+  background-image: linear-gradient(var(--color-button-hover), var(--color-button-hover));
+  background-position: left -1px top; /* 1px over the edges, so no light line shows there. */
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  transition:
+    background-size 0.4s ease-in-out,
+    color 0.4s ease-in-out;
+
+  /* Only with a real pointer: on touch screens the hover would stick after a tap. */
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      @apply text-button-hover-ink;
+      background-size: calc(100% + 2px) 100%;
+    }
+  }
+}
