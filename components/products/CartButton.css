@@ -9,18 +9,18 @@
   }
 }
 
-/* For light pages, e.g. the home page. */
-.cart-button-dark {
+/* For the home page. */
+.cart-button-large {
   /* Less padding on phones, so the larger icon fits between the logo and GO BACK. */
-  @apply px-2 text-black sm:px-3;
+  @apply px-2 sm:px-3;
 
   &:hover {
     @apply bg-transparent;
   }
 
-  /* cart-logo.svg is white: show it black, and a bit larger than in the products header (24px). */
+  /* A bit larger than in the products header (24px). */
   & img {
-    @apply w-[40px] h-auto brightness-0;
+    @apply w-[40px] h-auto;
   }
 }
 

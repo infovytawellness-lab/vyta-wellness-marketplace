@@ -47,10 +47,10 @@ export const HomeOverlay = () => {
         {/* The overlay ignores the pointer, so turn it back on for the cart link. */}
         <motion.div
            style={{ pointerEvents: "auto" }}
-           animate={{ x: snap.intro ? 0 : -200, opacity: snap.intro ? 1 : 1 }}
+           animate={{ x: snap.intro ? 0 : -190, opacity: snap.intro ? 1 : 1 }}
            transition={transition}
           >
-        <CartButton tone="dark" />
+        <CartButton size="large" />
         </motion.div>
        </motion.header>
        <AnimatePresence>
@@ -161,13 +161,10 @@ const VitaProductSelection = () => {
               className={`circle`}
               style={{ background: color, pointerEvents: "auto" }}
               onClick={() => {
-                // Clicking the flavour that's already selected does nothing (no spin, no swap).
+                // Clicking the flavour that's already selected does nothing.
                 if (color === state.curBackdropColor) return;
-                // New flavour: update the backdrop color (also tells VitaPeachBottle which label texture
-                // to show, by finding the flavour with this color) and bump spinTrigger so the
-                // bottle plays its spin -> fade out -> swap texture -> fade in animation.
+                // New flavour: HomeVideo finds the flavour with this color and cross-fades to its video.
                 state.curBackdropColor = color;
-                state.spinTrigger++;
               }}
             ></div>
           ))}
